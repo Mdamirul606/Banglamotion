@@ -210,7 +210,6 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
 .tx{white-space:pre-wrap;width:100%;overflow-wrap:break-word}
 .cap{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:32px;font-weight:600;line-height:1.55;padding:8px 28px;border-radius:14px;background:rgba(0,0,0,.62);color:#fff;display:none;pointer-events:none}
 .p .cap{bottom:90px;font-size:34px}
-#bCC{font-weight:800;letter-spacing:.5px;min-width:44px}#bCC.off{opacity:.55;text-decoration:line-through}
 #selBox{position:absolute;display:none;border:calc(2px/var(--sc,1)) solid #7c6cff;pointer-events:none;z-index:50}
 #selBox.inactive{border-style:dashed;opacity:.7}
 #selBox i{position:absolute;width:calc(14px/var(--sc,1));height:calc(14px/var(--sc,1));background:#fff;border:calc(2px/var(--sc,1)) solid #7c6cff;border-radius:3px;pointer-events:auto;transform:translate(-50%,-50%)}
@@ -263,7 +262,6 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
         <button class="btn" id="bNext">সিন ▶</button>
         <span class="time" id="timeLbl">00:00.0 / 00:00.0</span>
         <span class="sp"></span>
-        <button class="btn" id="bCC" title="সাবটাইটেল চালু/বন্ধ">CC</button>
         <button class="btn" id="bMute">🔊</button>
         <input type="range" id="vol" min="0" max="1" step="0.01" value="1" style="width:90px">
       </div>
@@ -876,7 +874,7 @@ function frame(force) {
     $('#sceneHost').replaceChildren(); $('#globalHost').replaceChildren();
     sceneEls = sc ? sc.layers.map(l => buildEl(l, lk)) : []; globalEls = model.globals.map(l => buildEl(l, lk));
     $('#sceneHost').append(...sceneEls); $('#globalHost').append(...globalEls);
-    cap.textContent = sc ? sc.caption : ''; cap.style.fontSize = sc && sc.caption ? capFs(sc.caption, H_PORT()) + 'px' : ''; cap.style.display = (model.meta.showCaptions && sc && sc.caption) ? 'block' : 'none';
+    cap.textContent = sc ? sc.caption : ''; cap.style.display = (model.meta.showCaptions && sc && sc.caption) ? 'block' : 'none';
   }
   if (idx >= 0) { const sc = model.scenes[idx]; sceneEls.forEach(el => updEl(el, t - sc.start - el._l.start, layerLenIn(el._l, sc) )); }
   globalEls.forEach(el => updEl(el, t - el._l.start, layerLenIn(el._l, null)));
@@ -1103,4 +1101,4 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !typing) { const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (k === 'y') { e.preventDefault(); redo(); return; } if (k === 'd') { e.preventDefault(); dupLayer(); return; } }
   if (typing) return; const l = selLayer();
   if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); }
-  else if (l && !l.locked && /^Arrow/.test(e.key)) { e.preventDefault(); const d = e.shiftKey ? 2 : .5; if (e.key === 'Arro
+  else if (l && !l.locked && /^Arrow/.test(e.key)) { e.preventDefault(); const d = e.shiftKey ? 2 : .5; if (e.key === 'ArrowLeft') l.x = r1((l.x - d) * 10) / 10; if (e.key === 'ArrowRight') l.x = r1((l.x + d) * 10) / 10; if (e.key === 'ArrowUp') l.y = r1((l.y - d) * 10) / 10; if (e.key === 'ArrowDown') l.y = r1((l.y + d) * 10) / 10; liveApply(l); state.rev++; frame(true); commitSoon();
