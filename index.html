@@ -1681,7 +1681,7 @@ function step1(body, quick) {
     const r = h('div', 'row'); r.append(wbtn('📋 ট্রান্সক্রিপশন প্রম্পট কপি', () => copyText(genTranscribePrompt()), 'sm')); if (!quick) r.append(wbtn('⚡ টাইমস্ট্যাম্প থেকে সরাসরি স্ক্রিপ্ট বানাও', () => {
       const sc = scriptFromTranscript(wf.transcript); if (!sc) return toast('কমপক্ষে ২টি [mm:ss] টাইমস্ট্যাম্পযুক্ত লাইন লাগবে'); wf.raw.script = JSON.stringify(sc, null, 2); wf.step = 2; runStage('script'); toast('স্ক্রিপ্ট তৈরি — ধাপ ২-এ যাচাই হয়েছে');
     }, 'sm pri'));
-    const wsl = h('select'); [['onnx-community/whisper-base', 'base — দ্রুত, কম নির্ভুল (~১৫০MB)'], ['onnx-community/whisper-small', 'small — ধীর, ভালো (~৪০০MB)']].forEach(([k, v]) => wsl.append(new Option(v, k)));
+    const wsl = h('select'); [['onnx-community/whisper-base', 'base — দ্রুত, বাংলায় প্রায় অনির্ভরযোগ্য (~১৫০MB)'], ['onnx-community/whisper-small', 'small — ধীর, কিছুটা ভালো (~৪০০MB)']].forEach(([k, v]) => wsl.append(new Option(v, k)));
     const tts = h('div', 'msg warn', '💡 অডিওটা যদি আপনি লেখা থেকে বানিয়ে থাকেন (ElevenLabs, Text-to-Speech ইত্যাদি), তাহলে Whisper লাগবে না — সেই মূল লেখাটাই নিচের ট্রান্সক্রিপ্ট বক্সে পেস্ট করুন (টাইমস্ট্যাম্প ছাড়াই চলবে)। অ্যাপ অডিওর দৈর্ঘ্য অনুযায়ী সিনের সময় নিজে ভাগ করে নেবে। এটাই সবচেয়ে নির্ভুল ও দ্রুত।');
     const wst = h('div', 'hint', 'ঐচ্ছিক, ফ্রি ও কোনো key ছাড়া: ব্রাউজারেই অডিও থেকে লেখা বের করা (পরীক্ষামূলক; ইন্টারনেট ও প্রথমবার মডেল ডাউনলোড লাগে; বাংলায় নির্ভুলতা কম হতে পারে, তাই লেখা দেখে ঠিক করে নিন)।'), wb = wbtn('🎙 অডিও থেকে লেখা বের করো (Whisper)', () => whisperTranscribe(wb, wsl.value, wst), 'sm'); const wrow = h('div', 'row'); wrow.append(wb, wsl);
     kids.push(st, tts, how, wrow, wst, tr, r, set);
@@ -1846,6 +1846,8 @@ async function whisperTranscribe(btn, modelId, status) {
     const out = await WHISPER.pipe(pcm, { language: 'bengali', task: 'transcribe', return_timestamps: true, chunk_length_s: 30, stride_length_s: 5 });
     const ch = out.chunks || []; const fm = s => `[${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}]`;
     if (!ch.length && !(out.text || '').trim()) { st('⚠ কোনো লেখা পাওয়া যায়নি — অডিওতে কথা স্পষ্ট কি না দেখুন, অথবা মূল লেখা নিজে পেস্ট করুন।'); WHISPER.busy = false; clearInterval(tm); btn.disabled = false; return; }
+    { const all = (ch.length ? ch.map(c => c.text).join(' ') : out.text) || '', letters = (all.match(/\p{L}/gu) || []).length, bn = (all.match(/[\u0980-\u09FF]/g) || []).length;
+      if (letters && bn / letters < .5) { st('⚠ মডেল বাংলা লেখা বের করতে পারেনি (ভুল ভাষার/অর্থহীন লেখা এসেছে), তাই বক্সে বসানো হয়নি। ব্রাউজারের ছোট মডেল বাংলায় নির্ভরযোগ্য নয় — মূল লেখাটা নিজে পেস্ট করুন, অথবা অডিওসহ Gemini/ChatGPT-তে ট্রান্সক্রিপশন প্রম্পট দিন।'); WHISPER.busy = false; clearInterval(tm); btn.disabled = false; return; } }
     wf.transcript = ch.length ? ch.filter(c => (c.text || '').trim()).map(c => `${fm(c.timestamp[0] || 0)} ${c.text.trim()}`).join('\n') : (out.text || '').trim(); wfSave(); renderWizard(); toast('✅ লেখা তৈরি — ভুল থাকলে নিজে ঠিক করে নিন');
   } catch (e) { console.error(e); st('❌ ব্যর্থ: ' + (e && e.message || e) + ' — ইন্টারনেট/ব্রাউজার (Chrome) দেখুন, অথবা মূল লেখা নিজে পেস্ট করুন।'); }
   clearInterval(tm); btn.disabled = false; WHISPER.busy = false;
