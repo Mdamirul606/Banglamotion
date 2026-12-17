@@ -217,6 +217,8 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
 .tx{white-space:pre-wrap;width:100%;overflow-wrap:break-word}
 .cap{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);max-width:88%;text-align:center;font-size:32px;font-weight:600;line-height:1.55;padding:8px 28px;border-radius:14px;background:rgba(0,0,0,.62);color:#fff;display:none;pointer-events:none}
 .p .cap{bottom:90px;font-size:34px}
+details.gem{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:8px}details.gem summary{cursor:pointer;font-weight:600}
+.cap .w{opacity:.55;transition:opacity .12s,color .12s}.cap .w.on{opacity:1;color:#FFD54A}
 #bCC{font-weight:800;letter-spacing:.5px;min-width:44px}#bCC.off{opacity:.55;text-decoration:line-through}
 #selBox{position:absolute;display:none;border:calc(2px/var(--sc,1)) solid #7c6cff;pointer-events:none;z-index:50}
 #selBox.inactive{border-style:dashed;opacity:.7}
@@ -351,6 +353,8 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
         <div class="sep"></div>
         <strong>🔔 সাউন্ড-ইফেক্ট</strong><div id="sfxBox"></div>
         <div class="sep"></div>
+        <strong>✨ ট্রানজিশন ও সাবটাইটেল</strong><div id="fxBox"></div>
+        <div class="sep"></div>
         <div class="row"><strong>থিম এডিটর</strong><span class="sp"></span><input type="text" id="newThemeName" placeholder="নতুন থিম (a-z)" style="width:130px"><button class="btn sm" id="bAddTheme">+ থিম</button><button class="btn sm" id="bResetThemes">রিসেট</button></div>
         <div id="themeList" style="display:flex;flex-direction:column;gap:8px"></div>
         <div class="hint">লেয়ারে রঙ হিসেবে @accent, @text, @bg, @muted ব্যবহার করলে থিম বদলালে লেয়ারের রঙও বদলায়।</div>
@@ -361,6 +365,7 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
 
 <div id="expPanel"><div class="exbox"><strong style="font-size:15px">🎞 ভিডিও এক্সপোর্ট</strong>
 <div id="expSet" style="display:flex;flex-direction:column;gap:10px">
+<label class="fld"><span>এক্সপোর্টের পদ্ধতি</span><select id="expMode"><option value="fast">⚡ দ্রুত রেন্ডার (প্রস্তাবিত — রিয়েল-টাইমের চেয়ে অনেক দ্রুত, MP4)</option><option value="rt">🔴 রিয়েল-টাইম রেকর্ডিং (পুরনো পদ্ধতি)</option></select></label>
 <label class="fld"><span>রেজোলিউশন</span><select id="expScale"><option value="1">স্বাভাবিক (১×)</option><option value="1.5">ফুল HD-এর কাছাকাছি (১.৫×)</option><option value="0.75">ছোট ফাইল (০.৭৫×)</option></select></label>
 <div class="hint" id="expInfo"></div>
 <div class="hint">এক্সপোর্টের সময় এই ট্যাব খোলা ও দৃশ্যমান রাখুন। WebM হলে ভিডিও সব প্লেয়ারে চলে, কিন্তু টাইমলাইন সিক নাও করতে পারে।</div>
@@ -370,7 +375,7 @@ button,.btn,label.btn,.pill,.tplcard,.item{touch-action:manipulation}
 <audio id="audio" preload="auto"></audio>
 <div id="toast"></div>
 <script>
-'use strict';
+var Mp4Muxer=(()=>{var e=Object.defineProperty,t=Object.getOwnPropertyDescriptor,i=Object.getOwnPropertyNames,s=Object.prototype.hasOwnProperty,a=(e,t,i)=>{if(!t.has(e))throw TypeError("Cannot "+i)},r=(e,t,i)=>(a(e,t,"read from private field"),i?i.call(e):t.get(e)),n=(e,t,i)=>{if(t.has(e))throw TypeError("Cannot add the same private member more than once");t instanceof WeakSet?t.add(e):t.set(e,i)},o=(e,t,i,s)=>(a(e,t,"write to private field"),s?s.call(e,i):t.set(e,i),i),h=(e,t,i)=>(a(e,t,"access private method"),i),l={};((t,i)=>{for(var s in i)e(t,s,{get:i[s],enumerable:!0})})(l,{ArrayBufferTarget:()=>Me,FileSystemWritableFileStreamTarget:()=>Oe,Muxer:()=>Rt,StreamTarget:()=>We});var d,f,u,m,p,c,w,g,b=new Uint8Array(8),y=new DataView(b.buffer),k=e=>[(e%256+256)%256],T=e=>(y.setUint16(0,e,!1),[b[0],b[1]]),C=e=>(y.setUint32(0,e,!1),[b[1],b[2],b[3]]),v=e=>(y.setUint32(0,e,!1),[b[0],b[1],b[2],b[3]]),S=e=>(y.setUint32(0,Math.floor(e/2**32),!1),y.setUint32(4,e,!1),[b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7]]),x=e=>(y.setInt16(0,256*e,!1),[b[0],b[1]]),z=e=>(y.setInt32(0,65536*e,!1),[b[0],b[1],b[2],b[3]]),E=e=>(y.setInt32(0,2**30*e,!1),[b[0],b[1],b[2],b[3]]),A=(e,t=!1)=>{let i=Array(e.length).fill(null).map((t,i)=>e.charCodeAt(i));return t&&i.push(0),i},M=e=>e&&e[e.length-1],W=e=>{let t;for(let i of e)(!t||i.presentationTimestamp>t.presentationTimestamp)&&(t=i);return t},O=(e,t,i=!0)=>{let s=e*t;return i?Math.round(s):s},B=e=>{let t=e*(Math.PI/180),i=Math.cos(t),s=Math.sin(t);return[i,s,0,-s,i,0,0,0,1]},U=B(0),D=e=>[z(e[0]),z(e[1]),E(e[2]),z(e[3]),z(e[4]),E(e[5]),z(e[6]),z(e[7]),E(e[8])],j=e=>e?"object"!=typeof e?e:Array.isArray(e)?e.map(j):Object.fromEntries(Object.entries(e).map(([e,t])=>[e,j(t)])):e,R=e=>e>=0&&e<2**32,I=(e,t,i)=>({type:e,contents:t&&new Uint8Array(t.flat(10)),children:i}),N=(e,t,i,s,a)=>I(e,[k(t),C(i),s??[]],a),V=e=>({type:"mdat",largeSize:e}),F=(e,t,i=!1)=>I("moov",null,[L(t,e),...e.map(e=>$(e,t)),i?me(e):null]),L=(e,t)=>{let i=O(Math.max(0,...t.filter(e=>e.samples.length>0).map(e=>{const t=W(e.samples);return t.presentationTimestamp+t.duration})),Bt),s=Math.max(...t.map(e=>e.id))+1,a=!R(e)||!R(i),r=a?S:v;return N("mvhd",+a,0,[r(e),r(e),v(Bt),r(i),z(1),x(1),Array(10).fill(0),D(U),Array(24).fill(0),v(s)])},$=(e,t)=>I("trak",null,[P(e,t),H(e,t)]),P=(e,t)=>{let i,s=W(e.samples),a=O(s?s.presentationTimestamp+s.duration:0,Bt),r=!R(t)||!R(a),n=r?S:v;return i="video"===e.info.type?"number"==typeof e.info.rotation?B(e.info.rotation):e.info.rotation:U,N("tkhd",+r,3,[n(t),n(t),v(e.id),v(0),n(a),Array(8).fill(0),T(0),T(0),x("audio"===e.info.type?1:0),T(0),D(i),z("video"===e.info.type?e.info.width:0),z("video"===e.info.type?e.info.height:0)])},H=(e,t)=>I("mdia",null,[_(e,t),q("video"===e.info.type?"vide":"soun"),G(e)]),_=(e,t)=>{let i=W(e.samples),s=O(i?i.presentationTimestamp+i.duration:0,e.timescale),a=!R(t)||!R(s),r=a?S:v;return N("mdhd",+a,0,[r(t),r(t),v(e.timescale),r(s),T(21956),T(0)])},q=e=>N("hdlr",0,0,[A("mhlr"),A(e),v(0),v(0),v(0),A("mp4-muxer-hdlr",!0)]),G=e=>I("minf",null,["video"===e.info.type?J():K(),Q(),Z(e)]),J=()=>N("vmhd",0,1,[T(0),T(0),T(0),T(0)]),K=()=>N("smhd",0,0,[T(0),T(0)]),Q=()=>I("dinf",null,[X()]),X=()=>N("dref",0,0,[v(1)],[Y()]),Y=()=>N("url ",0,1),Z=e=>{const t=e.compositionTimeOffsetTable.length>1||e.compositionTimeOffsetTable.some(e=>0!==e.sampleCompositionTimeOffset);return I("stbl",null,[ee(e),oe(e),he(e),le(e),de(e),fe(e),t?ue(e):null])},ee=e=>N("stsd",0,0,[v(1)],["video"===e.info.type?te(Se[e.info.codec],e):ne(ze[e.info.codec],e)]),te=(e,t)=>{return I(e,[Array(6).fill(0),T(1),T(0),T(0),Array(12).fill(0),T(t.info.width),T(t.info.height),v(4718592),v(4718592),v(0),T(1),Array(32).fill(0),T(24),(i=65535,y.setInt16(0,i,!1),[b[0],b[1]])],[xe[t.info.codec](t),t.info.decoderConfig.colorSpace?re(t):null]);var i},ie={bt709:1,bt470bg:5,smpte170m:6},se={bt709:1,smpte170m:6,"iec61966-2-1":13},ae={rgb:0,bt709:1,bt470bg:5,smpte170m:6},re=e=>I("colr",[A("nclx"),T(ie[e.info.decoderConfig.colorSpace.primaries]),T(se[e.info.decoderConfig.colorSpace.transfer]),T(ae[e.info.decoderConfig.colorSpace.matrix]),k((e.info.decoderConfig.colorSpace.fullRange?1:0)<<7)]),ne=(e,t)=>I(e,[Array(6).fill(0),T(1),T(0),T(0),v(0),T(t.info.numberOfChannels),T(16),T(0),T(0),z(t.info.sampleRate)],[Ee[t.info.codec](t)]),oe=e=>N("stts",0,0,[v(e.timeToSampleTable.length),e.timeToSampleTable.map(e=>[v(e.sampleCount),v(e.sampleDelta)])]),he=e=>{if(e.samples.every(e=>"key"===e.type))return null;let t=[...e.samples.entries()].filter(([,e])=>"key"===e.type);return N("stss",0,0,[v(t.length),t.map(([e])=>v(e+1))])},le=e=>N("stsc",0,0,[v(e.compactlyCodedChunkTable.length),e.compactlyCodedChunkTable.map(e=>[v(e.firstChunk),v(e.samplesPerChunk),v(1)])]),de=e=>N("stsz",0,0,[v(0),v(e.samples.length),e.samples.map(e=>v(e.size))]),fe=e=>e.finalizedChunks.length>0&&M(e.finalizedChunks).offset>=2**32?N("co64",0,0,[v(e.finalizedChunks.length),e.finalizedChunks.map(e=>S(e.offset))]):N("stco",0,0,[v(e.finalizedChunks.length),e.finalizedChunks.map(e=>v(e.offset))]),ue=e=>N("ctts",0,0,[v(e.compositionTimeOffsetTable.length),e.compositionTimeOffsetTable.map(e=>[v(e.sampleCount),v(e.sampleCompositionTimeOffset)])]),me=e=>I("mvex",null,e.map(pe)),pe=e=>N("trex",0,0,[v(e.id),v(1),v(0),v(0),v(0)]),ce=(e,t)=>I("moof",null,[we(e),...t.map(be)]),we=e=>N("mfhd",0,0,[v(e)]),ge=e=>{let t=0,i=0,s="delta"===e.type;return i|=+s,t|=s?1:2,t<<24|i<<16},be=e=>I("traf",null,[ye(e),ke(e),Te(e)]),ye=e=>{let t=0;t|=8,t|=16,t|=32,t|=131072;let i=e.currentChunk.samples[1]??e.currentChunk.samples[0],s={duration:i.timescaleUnitsToNextSample,size:i.size,flags:ge(i)};return N("tfhd",0,131128,[v(e.id),v(s.duration),v(s.size),v(s.flags)])},ke=e=>N("tfdt",1,0,[S(O(e.currentChunk.startTimestamp,e.timescale))]),Te=e=>{let t=e.currentChunk.samples.map(e=>e.timescaleUnitsToNextSample),i=e.currentChunk.samples.map(e=>e.size),s=e.currentChunk.samples.map(ge),a=e.currentChunk.samples.map(t=>O(t.presentationTimestamp-t.decodeTimestamp,e.timescale)),r=new Set(t),n=new Set(i),o=new Set(s),h=new Set(a),l=2===o.size&&s[0]!==s[1],d=r.size>1,f=n.size>1,u=!l&&o.size>1,m=h.size>1||[...h].some(e=>0!==e),p=0;return p|=1,p|=4*+l,p|=256*+d,p|=512*+f,p|=1024*+u,p|=2048*+m,N("trun",1,p,[v(e.currentChunk.samples.length),v(e.currentChunk.offset-e.currentChunk.moofOffset||0),l?v(s[0]):[],e.currentChunk.samples.map((e,r)=>{return[d?v(t[r]):[],f?v(i[r]):[],u?v(s[r]):[],m?(n=a[r],y.setInt32(0,n,!1),[b[0],b[1],b[2],b[3]]):[]];var n})])},Ce=(e,t)=>N("tfra",1,0,[v(e.id),v(63),v(e.finalizedChunks.length),e.finalizedChunks.map(i=>[S(O(i.startTimestamp,e.timescale)),S(i.moofOffset),v(t+1),v(1),v(1)])]),ve=()=>N("mfro",0,0,[v(0)]),Se={avc:"avc1",hevc:"hvc1",vp9:"vp09",av1:"av01"},xe={avc:e=>e.info.decoderConfig&&I("avcC",[...new Uint8Array(e.info.decoderConfig.description)]),hevc:e=>e.info.decoderConfig&&I("hvcC",[...new Uint8Array(e.info.decoderConfig.description)]),vp9:e=>{if(!e.info.decoderConfig)return null;let t=e.info.decoderConfig;if(!t.colorSpace)throw new Error("'colorSpace' is required in the decoder config for VP9.");let i=t.codec.split("."),s=Number(i[1]),a=Number(i[2]),r=0+(Number(i[3])<<4)+Number(t.colorSpace.fullRange);return N("vpcC",1,0,[k(s),k(a),k(r),k(2),k(2),k(2),T(0)])},av1:()=>I("av1C",[129,0,0,0])},ze={aac:"mp4a",opus:"Opus"},Ee={aac:e=>{let t=new Uint8Array(e.info.decoderConfig.description);return N("esds",0,0,[v(58753152),k(32+t.byteLength),T(1),k(0),v(75530368),k(18+t.byteLength),k(64),k(21),C(0),v(130071),v(130071),v(92307584),k(t.byteLength),...t,v(109084800),k(1),k(2)])},opus:e=>{let t=3840,i=0;const s=e.info.decoderConfig?.description;if(s){if(s.byteLength<18)throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");const e=ArrayBuffer.isView(s)?new DataView(s.buffer,s.byteOffset,s.byteLength):new DataView(s);t=e.getUint16(10,!0),i=e.getInt16(14,!0)}return I("dOps",[k(0),k(e.info.numberOfChannels),T(t),v(e.info.sampleRate),x(i),k(0)])}},Ae=(Symbol("isTarget"),class{}),Me=class extends Ae{constructor(){super(...arguments),this.buffer=null}},We=class extends Ae{constructor(e){if(super(),this.options=e,"object"!=typeof e)throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");if(e.onData){if("function"!=typeof e.onData)throw new TypeError("options.onData, when provided, must be a function.");if(e.onData.length<2)throw new TypeError("options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs.")}if(void 0!==e.chunked&&"boolean"!=typeof e.chunked)throw new TypeError("options.chunked, when provided, must be a boolean.");if(void 0!==e.chunkSize&&(!Number.isInteger(e.chunkSize)||e.chunkSize<1024))throw new TypeError("options.chunkSize, when provided, must be an integer and not smaller than 1024.")}},Oe=class extends Ae{constructor(e,t){if(super(),this.stream=e,this.options=t,!(e instanceof FileSystemWritableFileStream))throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");if(void 0!==t&&"object"!=typeof t)throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");if(t&&void 0!==t.chunkSize&&(!Number.isInteger(t.chunkSize)||t.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer")}},Be=class{constructor(){this.pos=0,n(this,d,new Uint8Array(8)),n(this,f,new DataView(r(this,d).buffer)),this.offsets=new WeakMap}seek(e){this.pos=e}writeU32(e){r(this,f).setUint32(0,e,!1),this.write(r(this,d).subarray(0,4))}writeU64(e){r(this,f).setUint32(0,Math.floor(e/2**32),!1),r(this,f).setUint32(4,e,!1),this.write(r(this,d).subarray(0,8))}writeAscii(e){for(let t=0;t<e.length;t++)r(this,f).setUint8(t%8,e.charCodeAt(t)),t%8==7&&this.write(r(this,d));e.length%8!=0&&this.write(r(this,d).subarray(0,e.length%8))}writeBox(e){if(this.offsets.set(e,this.pos),e.contents&&!e.children)this.writeBoxHeader(e,e.size??e.contents.byteLength+8),this.write(e.contents);else{let t=this.pos;if(this.writeBoxHeader(e,0),e.contents&&this.write(e.contents),e.children)for(let t of e.children)t&&this.writeBox(t);let i=this.pos,s=e.size??i-t;this.seek(t),this.writeBoxHeader(e,s),this.seek(i)}}writeBoxHeader(e,t){this.writeU32(e.largeSize?1:t),this.writeAscii(e.type),e.largeSize&&this.writeU64(t)}measureBoxHeader(e){return 8+(e.largeSize?8:0)}patchBox(e){let t=this.pos;this.seek(this.offsets.get(e)),this.writeBox(e),this.seek(t)}measureBox(e){if(e.contents&&!e.children){return this.measureBoxHeader(e)+e.contents.byteLength}{let t=this.measureBoxHeader(e);if(e.contents&&(t+=e.contents.byteLength),e.children)for(let i of e.children)i&&(t+=this.measureBox(i));return t}}};d=new WeakMap,f=new WeakMap;var Ue=class extends Be{constructor(e){super(),n(this,w),n(this,u,void 0),n(this,m,new ArrayBuffer(65536)),n(this,p,new Uint8Array(r(this,m))),n(this,c,0),o(this,u,e)}write(e){h(this,w,g).call(this,this.pos+e.byteLength),r(this,p).set(e,this.pos),this.pos+=e.byteLength,o(this,c,Math.max(r(this,c),this.pos))}finalize(){h(this,w,g).call(this,this.pos),r(this,u).buffer=r(this,m).slice(0,Math.max(r(this,c),this.pos))}};u=new WeakMap,m=new WeakMap,p=new WeakMap,c=new WeakMap,w=new WeakSet,g=function(e){let t=r(this,m).byteLength;for(;t<e;)t*=2;if(t===r(this,m).byteLength)return;let i=new ArrayBuffer(t),s=new Uint8Array(i);s.set(r(this,p),0),o(this,m,i),o(this,p,s)};var De,je,Re,Ie,Ne,Ve,Fe,Le,$e,Pe,He,_e,qe,Ge=class extends Be{constructor(e){super(),n(this,Ve),n(this,Le),n(this,Pe),n(this,_e),n(this,De,void 0),n(this,je,[]),n(this,Re,void 0),n(this,Ie,void 0),n(this,Ne,[]),o(this,De,e),o(this,Re,e.options?.chunked??!1),o(this,Ie,e.options?.chunkSize??16777216)}write(e){r(this,je).push({data:e.slice(),start:this.pos}),this.pos+=e.byteLength}flush(){if(0===r(this,je).length)return;let e=[],t=[...r(this,je)].sort((e,t)=>e.start-t.start);e.push({start:t[0].start,size:t[0].data.byteLength});for(let i=1;i<t.length;i++){let s=e[e.length-1],a=t[i];a.start<=s.start+s.size?s.size=Math.max(s.size,a.start+a.data.byteLength-s.start):e.push({start:a.start,size:a.data.byteLength})}for(let t of e){t.data=new Uint8Array(t.size);for(let e of r(this,je))t.start<=e.start&&e.start<t.start+t.size&&t.data.set(e.data,e.start-t.start);r(this,Re)?(h(this,Ve,Fe).call(this,t.data,t.start),h(this,_e,qe).call(this)):r(this,De).options.onData?.(t.data,t.start)}r(this,je).length=0}finalize(){r(this,Re)&&h(this,_e,qe).call(this,!0)}};De=new WeakMap,je=new WeakMap,Re=new WeakMap,Ie=new WeakMap,Ne=new WeakMap,Ve=new WeakSet,Fe=function(e,t){let i=r(this,Ne).findIndex(e=>e.start<=t&&t<e.start+r(this,Ie));-1===i&&(i=h(this,Pe,He).call(this,t));let s=r(this,Ne)[i],a=t-s.start,n=e.subarray(0,Math.min(r(this,Ie)-a,e.byteLength));s.data.set(n,a);let o={start:a,end:a+n.byteLength};if(h(this,Le,$e).call(this,s,o),0===s.written[0].start&&s.written[0].end===r(this,Ie)&&(s.shouldFlush=!0),r(this,Ne).length>2){for(let e=0;e<r(this,Ne).length-1;e++)r(this,Ne)[e].shouldFlush=!0;h(this,_e,qe).call(this)}n.byteLength<e.byteLength&&h(this,Ve,Fe).call(this,e.subarray(n.byteLength),t+n.byteLength)},Le=new WeakSet,$e=function(e,t){let i=0,s=e.written.length-1,a=-1;for(;i<=s;){let r=Math.floor(i+(s-i+1)/2);e.written[r].start<=t.start?(i=r+1,a=r):s=r-1}for(e.written.splice(a+1,0,t),(-1===a||e.written[a].end<t.start)&&a++;a<e.written.length-1&&e.written[a].end>=e.written[a+1].start;)e.written[a].end=Math.max(e.written[a].end,e.written[a+1].end),e.written.splice(a+1,1)},Pe=new WeakSet,He=function(e){let t={start:Math.floor(e/r(this,Ie))*r(this,Ie),data:new Uint8Array(r(this,Ie)),written:[],shouldFlush:!1};return r(this,Ne).push(t),r(this,Ne).sort((e,t)=>e.start-t.start),r(this,Ne).indexOf(t)},_e=new WeakSet,qe=function(e=!1){for(let t=0;t<r(this,Ne).length;t++){let i=r(this,Ne)[t];if(i.shouldFlush||e){for(let e of i.written)r(this,De).options.onData?.(i.data.subarray(e.start,e.end),i.start+e.start);r(this,Ne).splice(t--,1)}}};var Je,Ke,Qe,Xe,Ye,Ze,et,tt,it,st,at,rt,nt,ot,ht,lt,dt,ft,ut,mt,pt,ct,wt,gt,bt,yt,kt,Tt,Ct,vt,St,xt,zt,Et,At,Mt,Wt,Ot=class extends Ge{constructor(e){super(new We({onData:(t,i)=>e.stream.write({type:"write",data:t,position:i}),chunked:!0,chunkSize:e.options?.chunkSize}))}},Bt=1e3,Ut=["avc","hevc","vp9","av1"],Dt=["aac","opus"],jt=["strict","offset","cross-track-offset"],Rt=class{constructor(e){if(n(this,nt),n(this,ht),n(this,dt),n(this,ut),n(this,pt),n(this,wt),n(this,bt),n(this,kt),n(this,Ct),n(this,St),n(this,zt),n(this,At),n(this,Je,void 0),n(this,Ke,void 0),n(this,Qe,void 0),n(this,Xe,void 0),n(this,Ye,null),n(this,Ze,null),n(this,et,Math.floor(Date.now()/1e3)+2082844800),n(this,tt,[]),n(this,it,1),n(this,st,[]),n(this,at,[]),n(this,rt,!1),h(this,nt,ot).call(this,e),e.video=j(e.video),e.audio=j(e.audio),e.fastStart=j(e.fastStart),this.target=e.target,o(this,Je,{firstTimestampBehavior:"strict",...e}),e.target instanceof Me)o(this,Ke,new Ue(e.target));else if(e.target instanceof We)o(this,Ke,new Ge(e.target));else{if(!(e.target instanceof Oe))throw new Error(`Invalid target: ${e.target}`);o(this,Ke,new Ot(e.target))}h(this,ut,mt).call(this),h(this,ht,lt).call(this)}addVideoChunk(e,t,i,s){if(!(e instanceof EncodedVideoChunk))throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");if(t&&"object"!=typeof t)throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number.");if(void 0!==s&&!Number.isFinite(s))throw new TypeError("addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number.");let a=new Uint8Array(e.byteLength);e.copyTo(a),this.addVideoChunkRaw(a,e.type,i??e.timestamp,e.duration,t,s)}addVideoChunkRaw(e,t,i,s,a,n){if(!(e instanceof Uint8Array))throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");if(void 0!==n&&!Number.isFinite(n))throw new TypeError("addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number.");if(h(this,At,Mt).call(this),!r(this,Je).video)throw new Error("No video track declared.");if("object"==typeof r(this,Je).fastStart&&r(this,Ye).samples.length===r(this,Je).fastStart.expectedVideoChunks)throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${r(this,Je).fastStart.expectedVideoChunks}).`);let o=h(this,wt,gt).call(this,r(this,Ye),e,t,i,s,a,n);if("fragmented"===r(this,Je).fastStart&&r(this,Ze)){for(;r(this,at).length>0&&r(this,at)[0].decodeTimestamp<=o.decodeTimestamp;){let e=r(this,at).shift();h(this,bt,yt).call(this,r(this,Ze),e)}o.decodeTimestamp<=r(this,Ze).lastDecodeTimestamp?h(this,bt,yt).call(this,r(this,Ye),o):r(this,st).push(o)}else h(this,bt,yt).call(this,r(this,Ye),o)}addAudioChunk(e,t,i){if(!(e instanceof EncodedAudioChunk))throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");if(t&&"object"!=typeof t)throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");if(void 0!==i&&(!Number.isFinite(i)||i<0))throw new TypeError("addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number.");let s=new Uint8Array(e.byteLength);e.copyTo(s),this.addAudioChunkRaw(s,e.type,i??e.timestamp,e.duration,t)}addAudioChunkRaw(e,t,i,s,a){if(!(e instanceof Uint8Array))throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");if("key"!==t&&"delta"!==t)throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(i)||i<0)throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(s)||s<0)throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&"object"!=typeof a)throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");if(h(this,At,Mt).call(this),!r(this,Je).audio)throw new Error("No audio track declared.");if("object"==typeof r(this,Je).fastStart&&r(this,Ze).samples.length===r(this,Je).fastStart.expectedAudioChunks)throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${r(this,Je).fastStart.expectedAudioChunks}).`);let n=h(this,wt,gt).call(this,r(this,Ze),e,t,i,s,a);if("fragmented"===r(this,Je).fastStart&&r(this,Ye)){for(;r(this,st).length>0&&r(this,st)[0].decodeTimestamp<=n.decodeTimestamp;){let e=r(this,st).shift();h(this,bt,yt).call(this,r(this,Ye),e)}n.decodeTimestamp<=r(this,Ye).lastDecodeTimestamp?h(this,bt,yt).call(this,r(this,Ze),n):r(this,at).push(n)}else h(this,bt,yt).call(this,r(this,Ze),n)}finalize(){if(r(this,rt))throw new Error("Cannot finalize a muxer more than once.");if("fragmented"===r(this,Je).fastStart){for(let e of r(this,st))h(this,bt,yt).call(this,r(this,Ye),e);for(let e of r(this,at))h(this,bt,yt).call(this,r(this,Ze),e);h(this,St,xt).call(this,!1)}else r(this,Ye)&&h(this,Ct,vt).call(this,r(this,Ye)),r(this,Ze)&&h(this,Ct,vt).call(this,r(this,Ze));let e=[r(this,Ye),r(this,Ze)].filter(Boolean);if("in-memory"===r(this,Je).fastStart){let t;for(let i=0;i<2;i++){let i=F(e,r(this,et)),s=r(this,Ke).measureBox(i);t=r(this,Ke).measureBox(r(this,Xe));let a=r(this,Ke).pos+s+t;for(let e of r(this,tt)){e.offset=a;for(let{data:i}of e.samples)a+=i.byteLength,t+=i.byteLength}if(a<2**32)break;t>=2**32&&(r(this,Xe).largeSize=!0)}let i=F(e,r(this,et));r(this,Ke).writeBox(i),r(this,Xe).size=t,r(this,Ke).writeBox(r(this,Xe));for(let e of r(this,tt))for(let t of e.samples)r(this,Ke).write(t.data),t.data=null}else if("fragmented"===r(this,Je).fastStart){let t=r(this,Ke).pos,i=(e=>I("mfra",null,[...e.map(Ce),ve()]))(e);r(this,Ke).writeBox(i);let s=r(this,Ke).pos-t;r(this,Ke).seek(r(this,Ke).pos-4),r(this,Ke).writeU32(s)}else{let t=r(this,Ke).offsets.get(r(this,Xe)),i=r(this,Ke).pos-t;r(this,Xe).size=i,r(this,Xe).largeSize=i>=2**32,r(this,Ke).patchBox(r(this,Xe));let s=F(e,r(this,et));if("object"==typeof r(this,Je).fastStart){r(this,Ke).seek(r(this,Qe)),r(this,Ke).writeBox(s);let e=t-r(this,Ke).pos;r(this,Ke).writeBox({type:"free",size:e})}else r(this,Ke).writeBox(s)}h(this,zt,Et).call(this),r(this,Ke).finalize(),o(this,rt,!0)}};return Je=new WeakMap,Ke=new WeakMap,Qe=new WeakMap,Xe=new WeakMap,Ye=new WeakMap,Ze=new WeakMap,et=new WeakMap,tt=new WeakMap,it=new WeakMap,st=new WeakMap,at=new WeakMap,rt=new WeakMap,nt=new WeakSet,ot=function(e){if("object"!=typeof e)throw new TypeError("The muxer requires an options object to be passed to its constructor.");if(!(e.target instanceof Ae))throw new TypeError("The target must be provided and an instance of Target.");if(e.video){if(!Ut.includes(e.video.codec))throw new TypeError(`Unsupported video codec: ${e.video.codec}`);if(!Number.isInteger(e.video.width)||e.video.width<=0)throw new TypeError(`Invalid video width: ${e.video.width}. Must be a positive integer.`);if(!Number.isInteger(e.video.height)||e.video.height<=0)throw new TypeError(`Invalid video height: ${e.video.height}. Must be a positive integer.`);const t=e.video.rotation;if("number"==typeof t&&![0,90,180,270].includes(t))throw new TypeError(`Invalid video rotation: ${t}. Has to be 0, 90, 180 or 270.`);if(Array.isArray(t)&&(9!==t.length||t.some(e=>"number"!=typeof e)))throw new TypeError(`Invalid video transformation matrix: ${t.join()}`);if(void 0!==e.video.frameRate&&(!Number.isInteger(e.video.frameRate)||e.video.frameRate<=0))throw new TypeError(`Invalid video frame rate: ${e.video.frameRate}. Must be a positive integer.`)}if(e.audio){if(!Dt.includes(e.audio.codec))throw new TypeError(`Unsupported audio codec: ${e.audio.codec}`);if(!Number.isInteger(e.audio.numberOfChannels)||e.audio.numberOfChannels<=0)throw new TypeError(`Invalid number of audio channels: ${e.audio.numberOfChannels}. Must be a positive integer.`);if(!Number.isInteger(e.audio.sampleRate)||e.audio.sampleRate<=0)throw new TypeError(`Invalid audio sample rate: ${e.audio.sampleRate}. Must be a positive integer.`)}if(e.firstTimestampBehavior&&!jt.includes(e.firstTimestampBehavior))throw new TypeError(`Invalid first timestamp behavior: ${e.firstTimestampBehavior}`);if("object"==typeof e.fastStart){if(e.video){if(void 0===e.fastStart.expectedVideoChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedVideoChunks'.");if(!Number.isInteger(e.fastStart.expectedVideoChunks)||e.fastStart.expectedVideoChunks<0)throw new TypeError("'expectedVideoChunks' must be a non-negative integer.")}if(e.audio){if(void 0===e.fastStart.expectedAudioChunks)throw new TypeError("'fastStart' is an object but is missing property 'expectedAudioChunks'.");if(!Number.isInteger(e.fastStart.expectedAudioChunks)||e.fastStart.expectedAudioChunks<0)throw new TypeError("'expectedAudioChunks' must be a non-negative integer.")}}else if(![!1,"in-memory","fragmented"].includes(e.fastStart))throw new TypeError("'fastStart' option must be false, 'in-memory', 'fragmented' or an object.");if(void 0!==e.minFragmentDuration&&(!Number.isFinite(e.minFragmentDuration)||e.minFragmentDuration<0))throw new TypeError("'minFragmentDuration' must be a non-negative number.")},ht=new WeakSet,lt=function(){var e;if(r(this,Ke).writeBox((e={holdsAvc:"avc"===r(this,Je).video?.codec,fragmented:"fragmented"===r(this,Je).fastStart}).fragmented?I("ftyp",[A("iso5"),v(512),A("iso5"),A("iso6"),A("mp41")]):I("ftyp",[A("isom"),v(512),A("isom"),e.holdsAvc?A("avc1"):[],A("mp41")])),o(this,Qe,r(this,Ke).pos),"in-memory"===r(this,Je).fastStart)o(this,Xe,V(!1));else if("fragmented"===r(this,Je).fastStart);else{if("object"==typeof r(this,Je).fastStart){let e=h(this,dt,ft).call(this);r(this,Ke).seek(r(this,Ke).pos+e)}o(this,Xe,V(!0)),r(this,Ke).writeBox(r(this,Xe))}h(this,zt,Et).call(this)},dt=new WeakSet,ft=function(){if("object"!=typeof r(this,Je).fastStart)return;let e=0,t=[r(this,Je).fastStart.expectedVideoChunks,r(this,Je).fastStart.expectedAudioChunks];for(let i of t)i&&(e+=8*Math.ceil(2/3*i),e+=4*i,e+=12*Math.ceil(2/3*i),e+=4*i,e+=8*i);return e+=4096,e},ut=new WeakSet,mt=function(){if(r(this,Je).video&&o(this,Ye,{id:1,info:{type:"video",codec:r(this,Je).video.codec,width:r(this,Je).video.width,height:r(this,Je).video.height,rotation:r(this,Je).video.rotation??0,decoderConfig:null},timescale:r(this,Je).video.frameRate??57600,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),r(this,Je).audio&&(o(this,Ze,{id:r(this,Je).video?2:1,info:{type:"audio",codec:r(this,Je).audio.codec,numberOfChannels:r(this,Je).audio.numberOfChannels,sampleRate:r(this,Je).audio.sampleRate,decoderConfig:null},timescale:r(this,Je).audio.sampleRate,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),"aac"===r(this,Je).audio.codec)){let e=h(this,pt,ct).call(this,2,r(this,Je).audio.sampleRate,r(this,Je).audio.numberOfChannels);r(this,Ze).info.decoderConfig={codec:r(this,Je).audio.codec,description:e,numberOfChannels:r(this,Je).audio.numberOfChannels,sampleRate:r(this,Je).audio.sampleRate}}},pt=new WeakSet,ct=function(e,t,i){let s=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350].indexOf(t),a=i,r="";r+=e.toString(2).padStart(5,"0"),r+=s.toString(2).padStart(4,"0"),15===s&&(r+=t.toString(2).padStart(24,"0")),r+=a.toString(2).padStart(4,"0");let n=8*Math.ceil(r.length/8);r=r.padEnd(n,"0");let o=new Uint8Array(r.length/8);for(let e=0;e<r.length;e+=8)o[e/8]=parseInt(r.slice(e,e+8),2);return o},wt=new WeakSet,gt=function(e,t,i,s,a,r,n){let o=s/1e6,l=(s-(n??0))/1e6,d=a/1e6,f=h(this,kt,Tt).call(this,o,l,e);return o=f.presentationTimestamp,l=f.decodeTimestamp,r?.decoderConfig&&(null===e.info.decoderConfig?e.info.decoderConfig=r.decoderConfig:Object.assign(e.info.decoderConfig,r.decoderConfig)),{presentationTimestamp:o,decodeTimestamp:l,duration:d,data:t,size:t.byteLength,type:i,timescaleUnitsToNextSample:O(d,e.timescale)}},bt=new WeakSet,yt=function(e,t){"fragmented"!==r(this,Je).fastStart&&e.samples.push(t);const i=O(t.presentationTimestamp-t.decodeTimestamp,e.timescale);if(null!==e.lastTimescaleUnits){let s=O(t.decodeTimestamp,e.timescale,!1),a=Math.round(s-e.lastTimescaleUnits);if(e.lastTimescaleUnits+=a,e.lastSample.timescaleUnitsToNextSample=a,"fragmented"!==r(this,Je).fastStart){let t=M(e.timeToSampleTable);1===t.sampleCount?(t.sampleDelta=a,t.sampleCount++):t.sampleDelta===a?t.sampleCount++:(t.sampleCount--,e.timeToSampleTable.push({sampleCount:2,sampleDelta:a}));const s=M(e.compositionTimeOffsetTable);s.sampleCompositionTimeOffset===i?s.sampleCount++:e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i})}}else e.lastTimescaleUnits=0,"fragmented"!==r(this,Je).fastStart&&(e.timeToSampleTable.push({sampleCount:1,sampleDelta:O(t.duration,e.timescale)}),e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:i}));e.lastSample=t;let s=!1;if(e.currentChunk){let i=t.presentationTimestamp-e.currentChunk.startTimestamp;if("fragmented"===r(this,Je).fastStart){let a=r(this,Ye)??r(this,Ze);const n=r(this,Je).minFragmentDuration??1;e===a&&"key"===t.type&&i>=n&&(s=!0,h(this,St,xt).call(this))}else s=i>=.5}else s=!0;s&&(e.currentChunk&&h(this,Ct,vt).call(this,e),e.currentChunk={startTimestamp:t.presentationTimestamp,samples:[]}),e.currentChunk.samples.push(t)},kt=new WeakSet,Tt=function(e,t,i){const s="strict"===r(this,Je).firstTimestampBehavior,a=-1===i.lastDecodeTimestamp;if(s&&a&&0!==t)throw new Error(`The first chunk for your media track must have a timestamp of 0 (received DTS=${t}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.\n\nIf you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.\n`);if("offset"===r(this,Je).firstTimestampBehavior||"cross-track-offset"===r(this,Je).firstTimestampBehavior){let s;void 0===i.firstDecodeTimestamp&&(i.firstDecodeTimestamp=t),s="offset"===r(this,Je).firstTimestampBehavior?i.firstDecodeTimestamp:Math.min(r(this,Ye)?.firstDecodeTimestamp??1/0,r(this,Ze)?.firstDecodeTimestamp??1/0),t-=s,e-=s}if(t<i.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${1e6*i.lastDecodeTimestamp} to ${1e6*t}).`);return i.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},Ct=new WeakSet,vt=function(e){if("fragmented"===r(this,Je).fastStart)throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk)if(e.finalizedChunks.push(e.currentChunk),r(this,tt).push(e.currentChunk),0!==e.compactlyCodedChunkTable.length&&M(e.compactlyCodedChunkTable).samplesPerChunk===e.currentChunk.samples.length||e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),"in-memory"!==r(this,Je).fastStart){e.currentChunk.offset=r(this,Ke).pos;for(let t of e.currentChunk.samples)r(this,Ke).write(t.data),t.data=null;h(this,zt,Et).call(this)}else e.currentChunk.offset=0},St=new WeakSet,xt=function(e=!0){if("fragmented"!==r(this,Je).fastStart)throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[r(this,Ye),r(this,Ze)].filter(e=>e&&e.currentChunk);if(0===t.length)return;let i=(s=this,a=it,{set _(e){o(s,a,e,n)},get _(){return r(s,a,l)}})._++;var s,a,n,l;if(1===i){let e=F(t,r(this,et),!0);r(this,Ke).writeBox(e)}let d=r(this,Ke).pos,f=ce(i,t);r(this,Ke).writeBox(f);{let e=V(!1),i=0;for(let e of t)for(let t of e.currentChunk.samples)i+=t.size;let s=r(this,Ke).measureBox(e)+i;s>=2**32&&(e.largeSize=!0,s=r(this,Ke).measureBox(e)+i),e.size=s,r(this,Ke).writeBox(e)}for(let e of t){e.currentChunk.offset=r(this,Ke).pos,e.currentChunk.moofOffset=d;for(let t of e.currentChunk.samples)r(this,Ke).write(t.data),t.data=null}let u=r(this,Ke).pos;r(this,Ke).seek(r(this,Ke).offsets.get(f));let m=ce(i,t);r(this,Ke).writeBox(m),r(this,Ke).seek(u);for(let e of t)e.finalizedChunks.push(e.currentChunk),r(this,tt).push(e.currentChunk),e.currentChunk=null;e&&h(this,zt,Et).call(this)},zt=new WeakSet,Et=function(){r(this,Ke)instanceof Ge&&r(this,Ke).flush()},At=new WeakSet,Mt=function(){if(r(this,rt))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},Wt=l,((a,r,n,o)=>{if(r&&"object"==typeof r||"function"==typeof r)for(let h of i(r))s.call(a,h)||h===n||e(a,h,{get:()=>r[h],enumerable:!(o=t(r,h))||o.enumerable});return a})(e({},"__esModule",{value:!0}),Wt)})();"object"==typeof module&&"object"==typeof module.exports&&Object.assign(module.exports,Mp4Muxer);'use strict';
 /* =====================================================================
    BANGLA MOTION STUDIO Pro — লেয়ার-ভিত্তিক
    1 utils • 2 constants • 3 templates (সিন → layers) • 4 model/history
@@ -503,7 +508,7 @@ function normalize(obj) {
     const start = typeof s.startSec === 'number' ? s.startSec : cursor, dur = s.durationSec; cursor = start + dur;
     let id = s.id || ('scene-' + (i + 1)); while (used.has(id)) id += '-b'; used.add(id);
     const o = { id, start: r2(start), dur: r2(dur), caption: s.caption || '', layers: [] };
-    if (s.theme) o.theme = s.theme; if (s.bgColor) o.bgColor = s.bgColor; if (s.bgStyle) o.bgStyle = s.bgStyle; if (typeof s.sfx === 'string') o.sfx = s.sfx;
+    if (s.theme) o.theme = s.theme; if (s.bgColor) o.bgColor = s.bgColor; if (s.bgStyle) o.bgStyle = s.bgStyle; if (typeof s.sfx === 'string') o.sfx = s.sfx; if (typeof s.transition === 'string') o.transition = s.transition;
     o.layers = Array.isArray(s.layers) ? s.layers.map(normLayer) : layersFromTemplate(s.type, s.props, s.animation);
     if (!Array.isArray(s.layers) && s.accentColor) o.accentColor = s.accentColor;
     if (Array.isArray(s.layers) && s.accentColor) o.accentColor = s.accentColor;
@@ -518,7 +523,7 @@ function exportJSON(full) {
   const out = { meta: Object.assign({}, model.meta) };
   if (Object.keys(themes).length) out.themes = themes;
   if (model.globals.length) out.globals = model.globals.map(layerOut);
-  out.scenes = model.scenes.map(s => { const o = { id: s.id, startSec: r2(s.start), durationSec: r2(s.dur) }; if (s.theme) o.theme = s.theme; if (s.bgColor) o.bgColor = s.bgColor; if (s.accentColor) o.accentColor = s.accentColor; if (s.bgStyle) o.bgStyle = s.bgStyle; if (s.sfx) o.sfx = s.sfx; o.caption = s.caption || ''; o.layers = s.layers.map(layerOut); return o; });
+  out.scenes = model.scenes.map(s => { const o = { id: s.id, startSec: r2(s.start), durationSec: r2(s.dur) }; if (s.theme) o.theme = s.theme; if (s.bgColor) o.bgColor = s.bgColor; if (s.accentColor) o.accentColor = s.accentColor; if (s.bgStyle) o.bgStyle = s.bgStyle; if (s.sfx) o.sfx = s.sfx; if (s.transition) o.transition = s.transition; o.caption = s.caption || ''; o.layers = s.layers.map(layerOut); return o; });
   if (full && model.assets && Object.keys(model.assets).length) out.assets = model.assets;
   return out;
 }
@@ -653,7 +658,7 @@ function bgCss(lk, style) {
 
 /* ---------- 5. VALIDATOR + FIX PROMPT ---------- */
 const SCHEMA_TEXT = `{
-  "meta": { "title": "string", "aspect": "16:9 | 9:16", "theme": "dark | light | documentary", "font": "Noto Sans Bengali | Hind Siliguri | Noto Serif Bengali | Baloo Da 2 | Anek Bangla | Tiro Bangla", "showCaptions": true },
+  "meta": { "title": "string", "aspect": "16:9 | 9:16", "theme": "dark | light | documentary", "font": "Noto Sans Bengali | Hind Siliguri | Noto Serif Bengali | Baloo Da 2 | Anek Bangla | Tiro Bangla", "showCaptions": true, "captionMode": "normal | karaoke", "transition": "fade | slideLeft | zoomIn | wipe | none ..." },
   "globals": [ /* ঐচ্ছিক: সব সিনের উপরে থাকা লেয়ার (লোগো/ওয়াটারমার্ক) */ ],
   "scenes": [
     {
@@ -661,6 +666,7 @@ const SCHEMA_TEXT = `{
       "durationSec": 5,                 // বাধ্যতামূলক, সংখ্যা > 0
       "startSec": 0,                    // ঐচ্ছিক
       "theme": "dark", "bgColor": "#0b1020", "accentColor": "#ffb703", "bgStyle": "gradient | solid | radial | dots | grid",   // সবই ঐচ্ছিক
+      "transition": "none | fade | slideLeft | slideRight | slideUp | zoomIn | zoomOut | wipe",   // ঐচ্ছিক: এই সিন শুরুর ট্রানজিশন
       "sfx": "none | pop | whoosh | swish | ding | chime | tick | impact",   // ঐচ্ছিক: সিন শুরুর শব্দ (না দিলে ডিফল্ট whoosh)
       "caption": "এই সিনে ভয়েসওভারে যা বলা হবে",
       "layers": [                       // নিচ থেকে উপরে (শেষেরটি সবার উপরে)
@@ -883,8 +889,9 @@ function frame(force) {
     $('#sceneHost').replaceChildren(); $('#globalHost').replaceChildren();
     sceneEls = sc ? sc.layers.map(l => buildEl(l, lk)) : []; globalEls = model.globals.map(l => buildEl(l, lk));
     $('#sceneHost').append(...sceneEls); $('#globalHost').append(...globalEls);
-    cap.textContent = sc ? sc.caption : ''; cap.style.fontSize = sc && sc.caption ? capFs(sc.caption, H_PORT()) + 'px' : ''; cap.style.display = (model.meta.showCaptions && sc && sc.caption) ? 'block' : 'none';
+    capSetup(cap, sc); cap.style.fontSize = sc && sc.caption ? capFs(sc.caption, H_PORT()) + 'px' : ''; cap.style.display = (model.meta.showCaptions && sc && sc.caption) ? 'block' : 'none';
   }
+  window.applyTransDom && applyTransDom(idx, t); window.capUpdate && capUpdate(idx, t);
   if (idx >= 0) { const sc = model.scenes[idx]; sceneEls.forEach(el => updEl(el, t - sc.start - el._l.start, layerLenIn(el._l, sc) )); }
   globalEls.forEach(el => updEl(el, t - el._l.start, layerLenIn(el._l, null)));
   updateSelBox(); const f = clamp(t / tl.range, 0, 1); $('#ltlPh').style.setProperty('--f', ltlFrac());
@@ -905,16 +912,16 @@ function getTime() { return audioActive() ? audio.el.currentTime : audio.clockBa
 function seek(t) {
   t = clamp(t, 0, totalDur()); state.t = t; audio.clockBase = t; audio.clockStart = performance.now();
   if (audio.dur) { audio.ended = t >= audio.dur - 0.02; try { audio.el.currentTime = Math.min(t, audio.dur); } catch (e) { } }
-  frame(true);
+  frame(true); if (state.playing && window.bgmStart) bgmStart(t);
 }
 function play() {
   if (state.t >= totalDur() - 0.05) seek(0);
   try { if (window.SFX && SFX.on()) ensureAudioGraph(); } catch (e) { }
   state.playing = true; audio.clockBase = state.t; audio.clockStart = performance.now();
   if (audio.dur) { audio.ended = state.t >= audio.dur - 0.02; if (!audio.ended) { audio.el.currentTime = state.t; const p = audio.el.play(); if (p && p.catch) p.catch(() => { toast('অডিও চালু হয়নি — আবার প্লে চাপুন'); pause(); }); } }
-  $('#bPlay').textContent = '⏸ পজ';
+  $('#bPlay').textContent = '⏸ পজ'; window.bgmStart && bgmStart(state.t);
 }
-function pause() { if (state.playing) state.t = clamp(getTime(), 0, totalDur()); state.playing = false; audio.el.pause(); audio.clockBase = state.t; $('#bPlay').textContent = '▶ প্লে'; frame(true); }
+function pause() { if (state.playing) state.t = clamp(getTime(), 0, totalDur()); state.playing = false; window.bgmStop && bgmStop(); audio.el.pause(); audio.clockBase = state.t; $('#bPlay').textContent = '▶ প্লে'; frame(true); }
 function tick() { if (state.playing) { const pv = state.t; state.t = getTime(); window.sfxTick && sfxTick(pv, state.t); if (state.t >= totalDur()) { state.t = totalDur(); pause(); } } frame(false); requestAnimationFrame(tick); }
 audio.el.addEventListener('ended', () => { audio.ended = true; audio.clockBase = audio.dur; audio.clockStart = performance.now(); });
 audio.el.addEventListener('error', () => { if (audio.url) toast('অডিও ফাইল লোড করা যায়নি'); });
@@ -1233,6 +1240,7 @@ function renderSceneForm() {
   mk('টেক্সট অনুযায়ী Auto-Fit', () => { s.dur = Math.max(2, r1(sceneWeight(s) / 13 + .6)); done(); }); box.append(br);
   const th = {}; th[''] = '(প্রজেক্ট থিম)'; Object.keys(model.themes).forEach(k => th[k] = model.themes[k].label || k);
   box.append(selF('সিনের থিম', th, () => s.theme || '', v => { if (v) s.theme = v; else delete s.theme; layoutBlocks(); }));
+  box.append(selF('✨ এই সিনের ট্রানজিশন', Object.assign({ '': '(প্রজেক্টের ডিফল্ট)' }, TRANS), () => s.transition || '', v => { if (v) s.transition = v; else delete s.transition; }));
   box.append(selF('🔔 এই সিনের শুরুর শব্দ', Object.assign({ '': '(প্রজেক্টের ডিফল্ট)' }, SFX_TYPES), () => s.sfx || '', v => { if (v) s.sfx = v; else delete s.sfx; SFX.rev = -1; if (v) sfxPlay(v); }));
   box.append(selF('ব্যাকগ্রাউন্ড স্টাইল', BG_STYLES, () => s.bgStyle || 'gradient', v => { if (v === 'gradient') delete s.bgStyle; else s.bgStyle = v; }));
   const mkc = (label, key, def) => { const w = h('div', 'fld'), row = h('div', 'row'), ci = h('input'), rs = h('button', 'btn sm', 'রিসেট'); ci.type = 'color'; ci.value = hex6(s[key] || def());
@@ -1263,7 +1271,7 @@ $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
 function themeOptions(sel, cur) { sel.replaceChildren(); Object.keys(model.themes).forEach(k => sel.append(new Option(model.themes[k].label || k, k))); sel.value = cur; }
 function renderThemeTab() {
   if (window.syncCC) syncCC();
-  { const sb = $('#sfxBox'); if (sb) sb.replaceChildren(sfxPanel()); }
+  { const sb = $('#sfxBox'); if (sb) sb.replaceChildren(sfxPanel()); const fb = $('#fxBox'); if (fb) fb.replaceChildren(fxPanel()); }
   $('#mTitle').value = model.meta.title; themeOptions($('#mTheme'), model.meta.theme); const mf = $('#mFont'); mf.replaceChildren(); Object.keys(FONTS).forEach(k => mf.append(new Option(k, k))); mf.value = model.meta.font; $('#mCaps').checked = !!model.meta.showCaptions;
   const box = $('#themeList'); box.replaceChildren();
   Object.entries(model.themes).forEach(([k, t]) => {
@@ -1375,7 +1383,7 @@ function drawLayerC(c, l, lk, local, length, k) {
   const [W, H] = dims(), a = animState(l, local, length), bw = l.w / 100 * W, bh = l.h / 100 * H;
   let { dx, dy, s, o } = a, twk = -1;
   if (l.kind === 'text' && a.tw >= 0 && l.text) { dx = dy = 0; s = 1; o = local >= (l.in.delay || 0) ? 1 : 0; twk = Math.floor(a.tw * seg(l.text).length + 1e-9); }
-  c.save(); c.translate((l.x + l.w / 2) / 100 * W + dx, (l.y + l.h / 2) / 100 * H + dy); c.rotate(l.rot * Math.PI / 180); c.scale(s, s); c.globalAlpha = clamp(l.opacity * o, 0, 1);
+  c.save(); c.translate((l.x + l.w / 2) / 100 * W + dx, (l.y + l.h / 2) / 100 * H + dy); c.rotate(l.rot * Math.PI / 180); c.scale(s, s); c.globalAlpha = clamp(l.opacity * o * FX.a, 0, 1);
   if (l.kind === 'text') drawTextLayer(c, l, lk, k, bw, bh, twk);
   else if (l.kind === 'image') drawImageLayer(c, l, bw, bh);
   else {
@@ -1388,12 +1396,13 @@ function drawFrame(c, t, sc) {
   const [W, H] = dims(), k = TK(), idx = activeIndex(t), s = idx >= 0 ? model.scenes[idx] : null, lk = look(s);
   c.setTransform(sc, 0, 0, sc, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H);
   drawBg(c, W, H, lk, s && s.bgStyle);
-  if (s) s.layers.forEach(l => drawLayerC(c, l, lk, t - s.start - l.start, layerLenIn(l, s), k));
+  if (s) { const fx = transFx(s, t); c.save(); FX.a = 1; if (fx) { c.translate(W / 2 + fx.tx * W, H / 2 + fx.ty * H); c.scale(fx.sc, fx.sc); c.translate(-W / 2, -H / 2); FX.a = fx.o; if (fx.clip < 1) { c.beginPath(); c.rect(0, 0, W * fx.clip, H); c.clip(); } } s.layers.forEach(l => drawLayerC(c, l, lk, t - s.start - l.start, layerLenIn(l, s), k)); FX.a = 1; c.restore(); }
   model.globals.forEach(l => drawLayerC(c, l, lk, t - l.start, layerLenIn(l, null), k));
   if (s && s.caption && model.meta.showCaptions) {
     const port = H > W, fs = capFs(s.caption, port); c.font = `600 ${fs}px ${FONTS[model.meta.font]}`; c.textBaseline = 'middle'; c.textAlign = 'center';
     const lines = wrapLines(c, s.caption, W * .88 - 56), lh = fs * 1.55, bw = Math.min(W * .88, Math.max(...lines.map(x => c.measureText(x).width)) + 56), bh = lines.length * lh + 16, bx = (W - bw) / 2, by = H - (port ? 90 : 36) - bh;
-    c.fillStyle = 'rgba(0,0,0,.62)'; rr(c, bx, by, bw, bh, 14); c.fill(); c.fillStyle = '#fff'; lines.forEach((ln, i) => c.fillText(ln, W / 2, by + 8 + (i + .5) * lh)); c.textAlign = 'left';
+    c.fillStyle = 'rgba(0,0,0,.62)'; rr(c, bx, by, bw, bh, 14); c.fill(); c.fillStyle = '#fff'; const kar = (model.meta.captionMode === 'karaoke'), act = kar ? capActive(s, t) : -1; let wi = 0;
+    lines.forEach((ln, i) => { const y = by + 8 + (i + .5) * lh; if (!kar) { c.fillText(ln, W / 2, y); return; } c.textAlign = 'left'; let x = W / 2 - c.measureText(ln).width / 2; ln.split(' ').forEach(wd => { if (!wd) return; c.fillStyle = wi <= act ? '#FFD54A' : 'rgba(255,255,255,.55)'; c.fillText(wd, x, y); x += c.measureText(wd + ' ').width; wi++; }); c.textAlign = 'center'; }); c.textAlign = 'left';
   }
 }
 function pickMime() {
@@ -1412,14 +1421,16 @@ function expUI(run, pct, msg) { $('#expSet').style.display = run ? 'none' : ''; 
 function openExport() {
   if (EXP.running) return; pause(); const m = pickMime(), [W, H] = dims();
   $('#expInfo').textContent = !window.MediaRecorder ? '⚠ এই ব্রাউজারে MediaRecorder নেই — Chrome বা Edge ব্যবহার করুন।' : `ফরম্যাট: ${m.startsWith('video/mp4') ? 'MP4' : 'WebM'} • ${W}×${H} (১×) • ৩০ fps • অডিও ${audio.dur ? 'সহ' : 'নেই'} • সময় লাগবে ≈ ${fmt(totalDur())} (রিয়েল-টাইম)`;
+  { const o = $('#expMode'); if (!fastSupported()) { o.value = 'rt'; o.disabled = true; } else o.disabled = false; }
   $('#expPanel').style.display = 'flex'; expUI(false);
 }
 async function startExport() {
-  if (EXP.running || !window.MediaRecorder) return; EXP.running = true; EXP.cancel = false; pause();
+  if (EXP.running) return; if ($('#expMode').value === 'fast' && fastSupported()) return fastExport();
+  if (!window.MediaRecorder) return; EXP.running = true; EXP.cancel = false; pause();
   const sc = +$('#expScale').value, [W, H] = dims(), cv = document.createElement('canvas'); cv.width = Math.round(W * sc); cv.height = Math.round(H * sc); const c = cv.getContext('2d');
   expUI(true, 0, 'প্রস্তুতি (ফন্ট/ছবি লোড)…'); await preloadAssets();
   const stream = cv.captureStream(30); let linked = false;
-  if (audio.dur || SFX.on()) { try { ensureAudioGraph(); if (audio.dur) AG.src.connect(AG.dest); stream.addTrack(AG.dest.stream.getAudioTracks()[0]); linked = true; } catch (e) { toast('অডিও যুক্ত করা যায়নি — ভিডিও নীরব হবে'); } }
+  if (audio.dur || SFX.on() || BGM.buf) { try { ensureAudioGraph(); if (audio.dur) AG.src.connect(AG.dest); stream.addTrack(AG.dest.stream.getAudioTracks()[0]); linked = true; } catch (e) { toast('অডিও যুক্ত করা যায়নি — ভিডিও নীরব হবে'); } }
   const mime = pickMime(), rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: Math.round(8e6 * sc * sc) }, mime ? { mimeType: mime } : {})), chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise(r => rec.onstop = r);
@@ -1464,9 +1475,9 @@ function sfxBus() {
   SFX.bus.gain.value = clamp(sfxCfg().vol, 0, 1.5); return x;
 }
 function sfxNoise(x) { if (SFX.noise) return SFX.noise; const n = x.sampleRate * 1.2, b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return SFX.noise = b; }
-function sfxPlay(type) {
+function sfxPlay(type, X, OUT, AT) {
   if (!type || type === 'none') return;
-  let x; try { x = sfxBus(); } catch (e) { return; } const t0 = x.currentTime + .005, out = SFX.bus;
+  let x = X; if (!x) { try { x = sfxBus(); } catch (e) { return; } } const t0 = X ? AT : x.currentTime + .005, out = OUT || SFX.bus;
   const env = (g, a, peak, dec) => { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + dec); };
   const osc = (f0, f1, dur, peak, wave = 'sine', att = .005) => { const o = x.createOscillator(), g = x.createGain(); o.type = wave; o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur); env(g, att, peak, dur); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + att + .05); };
   const noise = (dur, f0, f1, q, peak, type = 'bandpass', att = .01) => { const s = x.createBufferSource(), f = x.createBiquadFilter(), g = x.createGain(); s.buffer = sfxNoise(x); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur); env(g, att, peak, dur); s.connect(f); f.connect(g); g.connect(out); s.start(t0); s.stop(t0 + dur + att + .05); };
@@ -1511,6 +1522,127 @@ function capFs(text, port) { const n = (text || '').length, base = port ? 34 : 3
 const H_PORT = () => model.meta.aspect === '9:16';
 function syncCC() { const b = $('#bCC'), on = !!(model && model.meta.showCaptions); b.classList.toggle('off', !on); b.title = on ? 'সাবটাইটেল বন্ধ করুন' : 'সাবটাইটেল চালু করুন'; const c = $('#mCaps'); if (c) c.checked = on; }
 $('#bCC').onclick = () => { model.meta.showCaptions = !model.meta.showCaptions; syncCC(); commit(); state.rev++; frame(true); toast(model.meta.showCaptions ? 'সাবটাইটেল চালু' : 'সাবটাইটেল বন্ধ'); };
+
+/* ---------- ট্রানজিশন ---------- */
+const FX = { a: 1 };
+const TRANS = { none: 'কোনো ট্রানজিশন নয়', fade: 'ফেড', slideLeft: 'ডান থেকে স্লাইড', slideRight: 'বাঁ থেকে স্লাইড', slideUp: 'নিচ থেকে স্লাইড', zoomIn: 'জুম-ইন', zoomOut: 'জুম-আউট', wipe: 'ওয়াইপ (পর্দা সরা)' };
+function transFx(s, t) {
+  if (!model || !s) return null; const idx = model.scenes.indexOf(s); if (idx <= 0) return null;
+  const type = s.transition || (model.meta.transition === undefined ? 'fade' : model.meta.transition); if (!type || type === 'none') return null;
+  const td = Math.min(+model.meta.transitionSec || .6, s.dur * .45), u = (t - s.start) / td; if (u >= 1 || u < 0) return null;
+  const p = 1 - Math.pow(1 - clamp(u, 0, 1), 3), fx = { o: 1, tx: 0, ty: 0, sc: 1, clip: 1 };
+  switch (type) { case 'fade': fx.o = p; break; case 'slideLeft': fx.tx = (1 - p) * .3; fx.o = p; break; case 'slideRight': fx.tx = -(1 - p) * .3; fx.o = p; break; case 'slideUp': fx.ty = (1 - p) * .22; fx.o = p; break; case 'zoomIn': fx.sc = 1.22 - .22 * p; fx.o = p; break; case 'zoomOut': fx.sc = .78 + .22 * p; fx.o = p; break; case 'wipe': fx.clip = p; break; }
+  return fx;
+}
+function applyTransDom(idx, t) {
+  const host = $('#sceneHost'); if (!host) return; const s = idx >= 0 ? model.scenes[idx] : null, fx = s && !state.editing ? transFx(s, t) : null;
+  if (!fx) { if (host.style.opacity || host.style.transform || host.style.clipPath) { host.style.opacity = ''; host.style.transform = ''; host.style.clipPath = ''; } return; }
+  host.style.opacity = fx.o; host.style.transform = `translate(${fx.tx * 100}%,${fx.ty * 100}%) scale(${fx.sc})`; host.style.clipPath = fx.clip < 1 ? `inset(0 ${(1 - fx.clip) * 100}% 0 0)` : '';
+}
+function fxPanel() {
+  const box = h('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  const sel = (label, opts, get, set) => { const w = h('label', 'fld'), s = h('select'); Object.entries(opts).forEach(([k, v]) => s.append(new Option(v, k))); s.value = get(); s.onchange = () => { set(s.value); commit(); state.rev++; frame(true); }; w.append(h('span', '', label), s); return w; };
+  box.append(sel('সিন-বদলের ট্রানজিশন (সব সিন)', TRANS, () => model.meta.transition === undefined ? 'fade' : model.meta.transition, v => { model.meta.transition = v; }));
+  box.append(sel('সাবটাইটেলের ধরন', CAP_MODES, () => model.meta.captionMode || 'normal', v => { model.meta.captionMode = v; }));
+  box.append(h('div', 'sep'), h('strong', '', '🎼 ব্যাকগ্রাউন্ড মিউজিক'), bgmPanel());
+  return box;
+}
+
+/* ---------- শব্দ-সিংক (কারাওকে) সাবটাইটেল ---------- */
+const CAP_MODES = { normal: 'সাধারণ (পুরো লেখা একসাথে)', karaoke: 'শব্দ-সিংক (কথার সাথে শব্দ হাইলাইট)' };
+function capWords(s) { return (s.caption || '').split(/\s+/).filter(Boolean); }
+function capActive(s, t) {
+  const w = capWords(s); if (!w.length) return -1; const wt = w.map(x => Math.max(1, seg(x).length)), tot = wt.reduce((a, b) => a + b, 0), a0 = Math.min(.12, s.dur * .08), span = Math.max(.3, s.dur - a0 - Math.min(.2, s.dur * .1)), pos = clamp((t - s.start - a0) / span, 0, .9999) * tot;
+  let acc = 0; for (let i = 0; i < w.length; i++) { acc += wt[i]; if (pos < acc) return i; } return w.length - 1;
+}
+function capSetup(cap, sc) {
+  cap._kar = false; if (!sc) { cap.textContent = ''; return; }
+  if (model.meta.captionMode === 'karaoke' && sc.caption) { cap.replaceChildren(); capWords(sc).forEach((w, i) => { const sp = h('span', 'w', w); cap.append(sp, document.createTextNode(' ')); }); cap._kar = true; cap._act = -2; } else cap.textContent = sc.caption;
+}
+function capUpdate(idx, t) {
+  const cap = $('#cap'); if (!cap || !cap._kar || idx < 0) return; const a = capActive(model.scenes[idx], t); if (a === cap._act) return; cap._act = a;
+  [...cap.querySelectorAll('.w')].forEach((e, i) => e.classList.toggle('on', i <= a));
+}
+
+/* ---------- 14c. ব্যাকগ্রাউন্ড মিউজিক ---------- */
+const BGM = { buf: null, name: '', vol: .3, duck: true, fade: true, src: null, gain: null };
+const bgmLevel = () => BGM.vol * (BGM.duck && audio.dur > 0 ? .45 : 1);
+function bgmStop() { try { BGM.src && BGM.src.stop(); } catch (e) { } try { BGM.src && BGM.src.disconnect(); } catch (e) { } BGM.src = null; }
+function bgmStart(t) {
+  if (!BGM.buf || !state.playing) return; bgmStop(); let x; try { x = sfxBus(); } catch (e) { return; }
+  if (!BGM.gain || BGM.gain.context !== x) { BGM.gain = x.createGain(); BGM.gain.connect(x.destination); BGM.gain.connect(AG.dest); }
+  const s = x.createBufferSource(), tot = totalDur(), now = x.currentTime, lv = bgmLevel(), rem = Math.max(0, tot - t), fd = Math.min(2, tot * .3);
+  s.buffer = BGM.buf; s.loop = true; s.connect(BGM.gain); BGM.gain.gain.cancelScheduledValues(now);
+  if (BGM.fade) { const g0 = rem < fd ? lv * rem / fd : lv; BGM.gain.gain.setValueAtTime(g0, now); if (rem > fd) { BGM.gain.gain.setValueAtTime(lv, now + rem - fd); } BGM.gain.gain.linearRampToValueAtTime(0, now + rem); } else BGM.gain.gain.setValueAtTime(lv, now);
+  s.start(0, t % BGM.buf.duration); BGM.src = s;
+}
+async function bgmLoad(file) {
+  if (!file) return; try {
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), buf = await file.arrayBuffer(); BGM.buf = await new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej)); ctx.close && ctx.close(); BGM.name = file.name;
+    toast('🎼 মিউজিক যোগ হয়েছে: ' + file.name); if (state.playing) bgmStart(state.t); renderThemeTab();
+  } catch (e) { toast('এই মিউজিক ফাইল খোলা যায়নি — MP3/WAV/M4A দিন'); }
+}
+function bgmPanel() {
+  const box = h('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  const inp = h('input'); inp.type = 'file'; inp.accept = 'audio/*'; inp.style.display = 'none'; inp.onchange = () => { bgmLoad(inp.files[0]); inp.value = ''; };
+  const row = h('div', 'row'); row.append(wbtn(BGM.buf ? '🔁 মিউজিক বদলান' : '🎼 ব্যাকগ্রাউন্ড মিউজিক যোগ করুন', () => inp.click(), 'sm'), inp);
+  if (BGM.buf) row.append(wbtn('✕ সরান', () => { bgmStop(); BGM.buf = null; BGM.name = ''; renderThemeTab(); }, 'sm'));
+  box.append(row);
+  if (BGM.buf) {
+    box.append(h('div', 'hint', `🎵 ${BGM.name} • ${fmt(BGM.buf.duration)} (ভিডিও লম্বা হলে নিজে থেকে আবার চলবে)`));
+    const vw = h('label', 'fld'), vr = h('input'); vr.type = 'range'; vr.min = 0; vr.max = 1; vr.step = .01; vr.value = BGM.vol; vr.oninput = () => { BGM.vol = +vr.value; if (BGM.gain && state.playing) BGM.gain.gain.value = bgmLevel(); }; vw.append(h('span', '', 'মিউজিকের ভলিউম'), vr); box.append(vw);
+    const mk = (label, k) => { const l = h('label', 'chk'), c = h('input'); c.type = 'checkbox'; c.checked = BGM[k]; c.onchange = () => { BGM[k] = c.checked; if (state.playing) bgmStart(state.t); }; l.append(c, document.createTextNode(' ' + label)); return l; };
+    box.append(mk('ভয়েসওভার থাকলে মিউজিক কম ভলিউমে চলুক', 'duck'), mk('শেষে ধীরে ধীরে মিলিয়ে যাক (ফেড-আউট)', 'fade'));
+  }
+  box.append(h('div', 'hint', 'ℹ মিউজিক প্রজেক্ট ফাইলে সেভ হয় না — পেজ রিফ্রেশ করলে আবার যোগ করতে হবে। ভিডিও এক্সপোর্টে মিউজিক যুক্ত হয়। কপিরাইট-মুক্ত মিউজিক ব্যবহার করুন।'));
+  return box;
+}
+/* ---------- 14d. দ্রুত (অফলাইন-রেন্ডার) MP4 এক্সপোর্ট: WebCodecs + mp4-muxer ---------- */
+const fastSupported = () => !!(window.VideoEncoder && window.VideoFrame && window.Mp4Muxer && window.OfflineAudioContext);
+async function renderAudioOffline(total, sr) {
+  const need = audio.dur > 0 || BGM.buf || SFX.on(); if (!need) return null;
+  const off = new OfflineAudioContext(2, Math.ceil(total * sr), sr);
+  if (audio.dur > 0 && audio.url) { try { const ab = await (await fetch(audio.url)).arrayBuffer(), buf = await off.decodeAudioData(ab), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0); } catch (e) { console.warn('voice decode', e); } }
+  if (BGM.buf) { const s = off.createBufferSource(), g = off.createGain(), lv = bgmLevel(), fd = Math.min(2, total * .3); s.buffer = BGM.buf; s.loop = true; g.gain.setValueAtTime(lv, 0); if (BGM.fade) { g.gain.setValueAtTime(lv, Math.max(0, total - fd)); g.gain.linearRampToValueAtTime(0, total); } s.connect(g); g.connect(off.destination); s.start(0); }
+  if (SFX.on()) { sfxBuild(); const bus = off.createGain(); bus.gain.value = clamp(sfxCfg().vol, 0, 1.5); bus.connect(off.destination); const nb = off.createBuffer(1, off.sampleRate * 1.2, off.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const keep = SFX.noise; SFX.noise = nb; SFX.ev.forEach(e => { if (e.t < total) sfxPlay(e.type, off, bus, e.t + .005); }); SFX.noise = keep; }
+  return await off.startRendering();
+}
+async function fastExport() {
+  EXP.running = true; EXP.cancel = false; pause();
+  const sc = +$('#expScale').value, [W0, H0] = dims(), ev = n => Math.max(2, Math.round(n / 2) * 2), W = ev(W0 * sc), H = ev(H0 * sc), fps = 30, total = totalDur(), N = Math.ceil(total * fps) + 1;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  let venc, aenc, fatal = null;
+  try {
+    expUI(true, 0, 'প্রস্তুতি (ফন্ট/ছবি লোড)…'); await preloadAssets();
+    const vbr = Math.round(Math.max(2.5e6, W * H * 30 * .09));
+    const vcands = [['avc', 'avc1.640034'], ['avc', 'avc1.64002A'], ['avc', 'avc1.4D4028'], ['vp9', 'vp09.00.40.08'], ['vp9', 'vp09.00.10.08']]; let vc = null;
+    for (const [k, codec] of vcands) { try { const r = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate: vbr, framerate: fps }); if (r.supported) { vc = { k, codec }; break; } } catch (e) { } }
+    if (!vc) throw new Error('এই ব্রাউজারে ভিডিও এনকোডার নেই');
+    expUI(true, 0, 'অডিও মিক্স হচ্ছে (ভয়েস + মিউজিক + সাউন্ড-ইফেক্ট)…');
+    const sr = 48000; let abuf = null; try { abuf = await renderAudioOffline(total, sr); } catch (e) { console.warn(e); toast('অডিও মিক্স হয়নি — ভিডিও অডিও ছাড়া হবে'); }
+    let ac = null; if (abuf && window.AudioEncoder) { for (const [k, codec] of [['aac', 'mp4a.40.2'], ['opus', 'opus']]) { try { const r = await AudioEncoder.isConfigSupported({ codec, sampleRate: sr, numberOfChannels: 2, bitrate: 128000 }); if (r.supported) { ac = { k, codec }; break; } } catch (e) { } } if (!ac) toast('অডিও এনকোডার নেই — ভিডিও অডিও ছাড়া হবে'); }
+    const target = new Mp4Muxer.ArrayBufferTarget(), mux = new Mp4Muxer.Muxer({ target, video: { codec: vc.k, width: W, height: H, frameRate: fps }, audio: ac ? { codec: ac.k, numberOfChannels: 2, sampleRate: sr } : undefined, fastStart: 'in-memory' });
+    venc = new VideoEncoder({ output: (ch, m) => mux.addVideoChunk(ch, m), error: e => { fatal = e; } }); venc.configure({ codec: vc.codec, width: W, height: H, bitrate: vbr, framerate: fps });
+    if (ac) { aenc = new AudioEncoder({ output: (ch, m) => mux.addAudioChunk(ch, m), error: e => { fatal = e; } }); aenc.configure({ codec: ac.codec, sampleRate: sr, numberOfChannels: 2, bitrate: 128000 }); }
+    const t0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      if (EXP.cancel) break; if (fatal) throw fatal; const t = Math.min(i / fps, total); drawFrame(c, t, sc);
+      const fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); venc.encode(fr, { keyFrame: i % 60 === 0 }); fr.close();
+      while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
+      if (i % 6 === 0) { const el = (performance.now() - t0) / 1000, eta = i > 10 ? el / i * (N - i) : 0; expUI(true, i / N * .92, `ফ্রেম রেন্ডার ${i}/${N} • বাকি প্রায় ${Math.ceil(eta)} সেকেন্ড`); await new Promise(r => setTimeout(r, 0)); }
+    }
+    if (!EXP.cancel && ac) {
+      expUI(true, .93, 'অডিও এনকোড হচ্ছে…'); const L = abuf.getChannelData(0), R = abuf.numberOfChannels > 1 ? abuf.getChannelData(1) : L, CH = 4800;
+      for (let p = 0; p < L.length; p += CH) { const n = Math.min(CH, L.length - p), data = new Float32Array(n * 2); data.set(L.subarray(p, p + n), 0); data.set(R.subarray(p, p + n), n); const ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p / sr * 1e6), data }); aenc.encode(ad); ad.close(); while (aenc.encodeQueueSize > 20) await new Promise(r => setTimeout(r, 4)); }
+    }
+    if (!EXP.cancel) { expUI(true, .97, 'ফাইল তৈরি হচ্ছে…'); await venc.flush(); if (aenc) await aenc.flush(); if (fatal) throw fatal; mux.finalize();
+      const blob = new Blob([target.buffer], { type: 'video/mp4' }); EXP.lastBlob = blob; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (model.meta.title || 'motion').replace(/[^\p{L}\p{N}_-]+/gu, '_') + '.mp4'; document.body.append(a); a.click(); setTimeout(() => { a.remove(); }, 4000);
+      toast(`ভিডিও তৈরি (MP4, ${(blob.size / 1048576).toFixed(1)} MB, ${Math.round((performance.now() - t0) / 1000)} সেকেন্ডে)${vc.k === 'vp9' ? ' — কোডেক VP9' : ''}`); }
+    else toast('এক্সপোর্ট বাতিল');
+  } catch (e) { console.error(e); toast('দ্রুত এক্সপোর্ট ব্যর্থ: ' + (e && e.message || e) + ' — "রিয়েল-টাইম রেকর্ডিং" পদ্ধতি চেষ্টা করুন'); }
+  try { venc && venc.state !== 'closed' && venc.close(); } catch (e) { } try { aenc && aenc.state !== 'closed' && aenc.close(); } catch (e) { }
+  EXP.running = false; $('#expPanel').style.display = 'none'; seek(0);
+}
 
 /* ---------- 15. AI স্টুডিও: স্টেট, প্রম্পট, ভ্যালিডেটর ---------- */
 const WF_DEF = { mode: 'text', inType: 'idea', idea: '', transcript: '', kind: 'ব্যাখ্যামূলক ভিডিও', tone: 'তথ্যমূলক ও সহজ', dur: 40, count: 0, aspect: '16:9', theme: 'dark', brand: '', step: 1, raw: { script: '', plan: '', final: '' }, ok: { script: false, plan: false, final: false }, shown: {} };
@@ -1683,8 +1815,8 @@ function step1(body, quick) {
     }, 'sm pri'));
     const wsl = h('select'); [['onnx-community/whisper-base', 'base — দ্রুত, বাংলায় প্রায় অনির্ভরযোগ্য (~১৫০MB)'], ['onnx-community/whisper-small', 'small — ধীর, কিছুটা ভালো (~৪০০MB)']].forEach(([k, v]) => wsl.append(new Option(v, k)));
     const tts = h('div', 'msg warn', '💡 অডিওটা যদি আপনি লেখা থেকে বানিয়ে থাকেন (ElevenLabs, Text-to-Speech ইত্যাদি), তাহলে Whisper লাগবে না — সেই মূল লেখাটাই নিচের ট্রান্সক্রিপ্ট বক্সে পেস্ট করুন (টাইমস্ট্যাম্প ছাড়াই চলবে)। অ্যাপ অডিওর দৈর্ঘ্য অনুযায়ী সিনের সময় নিজে ভাগ করে নেবে। এটাই সবচেয়ে নির্ভুল ও দ্রুত।');
-    const wst = h('div', 'hint', 'ঐচ্ছিক, ফ্রি ও কোনো key ছাড়া: ব্রাউজারেই অডিও থেকে লেখা বের করা (পরীক্ষামূলক; ইন্টারনেট ও প্রথমবার মডেল ডাউনলোড লাগে; বাংলায় নির্ভুলতা কম হতে পারে, তাই লেখা দেখে ঠিক করে নিন)।'), wb = wbtn('🎙 অডিও থেকে লেখা বের করো (Whisper)', () => whisperTranscribe(wb, wsl.value, wst), 'sm'); const wrow = h('div', 'row'); wrow.append(wb, wsl);
-    kids.push(st, tts, how, wrow, wst, tr, r, set);
+    const wst = h('div', 'hint', 'ঐচ্ছিক, ফ্রি ও কোনো key ছাড়া: ব্রাউজারেই অডিও থেকে লেখা বের করা (পরীক্ষামূলক; ইন্টারনেট ও প্রথমবার মডেল ডাউনলোড লাগে; বাংলায় নির্ভুলতা কম হতে পারে, তাই লেখা দেখে ঠিক করে নিন)।'), wb = wbtn('🎙 অডিও থেকে লেখা বের করো (Whisper)', () => whisperTranscribe(wb, wsl.value, wst), 'sm'); const gst = h('div', 'hint'), gb = wbtn('🎙 Gemini দিয়ে অডিও থেকে লেখা (নির্ভুল, key লাগে)', () => { if (!GEM.key) { toast('আগে নিচে Gemini key বসান'); return; } geminiTranscribe(gst, gb); }, 'sm pri'); const wrow = h('div', 'row'); wrow.append(gb, wb, wsl);
+    kids.push(st, tts, geminiCard(), gst, how, wrow, wst, tr, r, set);
   }
   const bi = wtxt('ব্র্যান্ড/চ্যানেলের নাম ও পছন্দের রঙ (ঐচ্ছিক)', 'brand', 'যেমন: "টেক বাংলা", রঙ: গাঢ় নীল ও কমলা'); kids.push(bi);
   if (quick) { body.append(wcard('১. আইডিয়া বা অডিও', 'ইনপুট', ...kids), assetsCard()); quickCards(body); return; }
@@ -1811,8 +1943,8 @@ function quickCards(body) {
   const auto = wbtn('⚡ AI ছাড়াই এখনই ভিডিও বানাও', quickAuto, 'sm');
   const gen = wbtn('✨ প্রম্পট তৈরি করুন (Claude-এর জন্য)', () => { if (!ready) return toast(wf.mode === 'audio' ? 'আগে ট্রান্সক্রিপ্ট লিখুন বা পেস্ট করুন' : 'আগে আইডিয়া লিখুন'); wf.shown.q = true; wfSave(); renderWizard(); setTimeout(() => { const e = $('#qbox'); e && e.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60); }, 'pri');
   const hint = h('div', 'hint', '💡 "AI ছাড়া" বোতাম স্ক্রিপ্ট/ট্রান্সক্রিপ্ট/SRT-কে নিজে ভেঙে টেমপ্লেট বসিয়ে সাথে সাথে একটি ভিডিও বানায় (অডিও দিলে সময় অডিওর সাথে মেলে)। আরও সুন্দর ভিডিও চাইলে প্রম্পট তৈরি করে Claude-কে দিন।');
-  const r = h('div', 'row'); r.append(gen, auto);
-  body.append(wcard('🚀 ভিডিও তৈরি', 'দ্রুত মোড', r, hint));
+  const r = h('div', 'row'), gst2 = h('div', 'hint'), gv = wbtn('🤖 Gemini দিয়ে সরাসরি ভিডিও বানাও (key লাগে)', () => { if (!GEM.key) return toast('আগে Gemini key বসান (AI স্টুডিও → অডিও ট্যাবের নিচে বা নিচের বাক্সে)'); geminiMakeVideo(gst2, gv); }, 'sm pri'); r.append(gen, auto, gv);
+  body.append(wcard('🚀 ভিডিও তৈরি', 'দ্রুত মোড', r, gst2, hint, wf.mode === 'audio' ? h('div') : geminiCard()));
   if (!wf.shown.q) return;
   const pb = promptBox(genQuick(), 'একটিই প্রম্পট', 'কপি করে Claude-কে দিন। Claude যে JSON দেবে সেটি নিচে পেস্ট করলেই ভিডিও তৈরি হয়ে যাবে।'); pb.id = 'qbox';
   body.append(wcard('📤 ১. Claude-কে দিন', 'ধাপ ১', pb));
@@ -1851,6 +1983,48 @@ async function whisperTranscribe(btn, modelId, status) {
     wf.transcript = ch.length ? ch.filter(c => (c.text || '').trim()).map(c => `${fm(c.timestamp[0] || 0)} ${c.text.trim()}`).join('\n') : (out.text || '').trim(); wfSave(); renderWizard(); toast('✅ লেখা তৈরি — ভুল থাকলে নিজে ঠিক করে নিন');
   } catch (e) { console.error(e); st('❌ ব্যর্থ: ' + (e && e.message || e) + ' — ইন্টারনেট/ব্রাউজার (Chrome) দেখুন, অথবা মূল লেখা নিজে পেস্ট করুন।'); }
   clearInterval(tm); btn.disabled = false; WHISPER.busy = false;
+}
+
+/* ---------- 17b. ফ্রি Gemini key (Google AI Studio): অডিও→লেখা ও এক ক্লিকে ভিডিও ---------- */
+const GEM = {
+  get key() { try { return localStorage.getItem('bms-gemkey') || ''; } catch (e) { return ''; } }, set key(v) { try { localStorage.setItem('bms-gemkey', v); } catch (e) { } },
+  get model() { try { return localStorage.getItem('bms-gemmodel') || 'gemini-2.5-flash'; } catch (e) { return 'gemini-2.5-flash'; } }, set model(v) { try { localStorage.setItem('bms-gemmodel', v); } catch (e) { } }, busy: false
+};
+async function geminiCall(parts, json) {
+  if (!GEM.key) throw new Error('আগে Gemini key বসান');
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEM.model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEM.key }, body: JSON.stringify({ contents: [{ parts }], generationConfig: Object.assign({ temperature: json ? .7 : .1, maxOutputTokens: 32768 }, json ? { responseMimeType: 'application/json' } : {}) }) });
+  let d = null; try { d = await r.json(); } catch (e) { }
+  if (!r.ok) { const m = (d && d.error && d.error.message) || ('HTTP ' + r.status); throw new Error(r.status === 400 && /API key/i.test(m) ? 'Key ভুল — আবার কপি করে বসান' : r.status === 404 ? `মডেল "${GEM.model}" পাওয়া যায়নি — নিচের "মডেল" ঘরে অন্য নাম দিন (যেমন gemini-flash-latest)` : r.status === 429 ? 'ফ্রি সীমা শেষ — কিছুক্ষণ পর আবার চেষ্টা করুন' : m); }
+  const c = d && d.candidates && d.candidates[0]; const txt = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
+  if (!txt.trim()) throw new Error('Gemini কোনো উত্তর দেয়নি' + (d && d.promptFeedback && d.promptFeedback.blockReason ? ' (ব্লক: ' + d.promptFeedback.blockReason + ')' : ''));
+  return { text: txt, cut: c && c.finishReason === 'MAX_TOKENS' };
+}
+function blobToB64(b) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.onerror = rej; f.readAsDataURL(b); }); }
+async function geminiTranscribe(status, btn) {
+  if (GEM.busy) return; if (!audio.url) return toast('আগে অডিও যোগ করুন'); GEM.busy = true; btn.disabled = true; const t0 = Date.now(), tm = setInterval(() => { status.textContent = '⏳ Gemini অডিও শুনছে… (' + Math.round((Date.now() - t0) / 1000) + ' সেকেন্ড)'; }, 500);
+  try {
+    const blob = await (await fetch(audio.url)).blob(); if (blob.size > 18 * 1048576) throw new Error('অডিও ১৮MB-এর বেশি — ছোট/কম-বিটরেটের MP3 দিন');
+    const mime = blob.type || (/\.wav$/i.test(audio.name || '') ? 'audio/wav' : 'audio/mpeg'), b64 = await blobToB64(blob);
+    const r = await geminiCall([{ text: genTranscribePrompt() + '\n\nশুধু [mm:ss] বাক্য ফরম্যাটের লাইনগুলো দাও, অন্য কোনো কথা নয়।' }, { inline_data: { mime_type: mime, data: b64 } }], false);
+    wf.transcript = r.text.replace(/^```\w*\s*|```\s*$/g, '').trim(); wfSave(); renderWizard(); toast('✅ লেখা তৈরি — ভুল থাকলে ঠিক করে নিন');
+  } catch (e) { console.error(e); status.textContent = '❌ ' + (e && e.message || e); }
+  clearInterval(tm); btn.disabled = false; GEM.busy = false;
+}
+async function geminiMakeVideo(status, btn) {
+  if (GEM.busy) return; const s = quickSource(); if (!s.text) return toast(wf.mode === 'audio' ? 'আগে ট্রান্সক্রিপ্ট দিন' : 'আগে আইডিয়া/স্ক্রিপ্ট লিখুন');
+  GEM.busy = true; btn.disabled = true; const t0 = Date.now(), tm = setInterval(() => { status.textContent = '⏳ Gemini ভিডিও ডিজাইন করছে… (' + Math.round((Date.now() - t0) / 1000) + ' সেকেন্ড, ১–২ মিনিট লাগতে পারে)'; }, 500);
+  try { const r = await geminiCall([{ text: genQuick() }], true); wf.raw.quick = r.text; wfSave(); status.textContent = r.cut ? '⚠ উত্তর কেটে গেছে — সিন কম করে আবার চেষ্টা করুন' : '✅ উত্তর এসেছে'; quickRun(); }
+  catch (e) { console.error(e); status.textContent = '❌ ' + (e && e.message || e); }
+  clearInterval(tm); btn.disabled = false; GEM.busy = false;
+}
+function geminiCard(kind, status) {
+  const d = h('details'); d.className = 'gem'; if (!GEM.key) d.open = true;
+  const sm = h('summary', '', GEM.key ? '🔑 Gemini key বসানো আছে (বদলাতে খুলুন)' : '🔑 ফ্রি Gemini key বসান — অডিও→লেখা ও এক ক্লিকে ভিডিও (ঐচ্ছিক, ক্লাউডের থেকে আলাদা ও ফ্রি)'); d.append(sm);
+  const k = h('input'); k.type = 'password'; k.placeholder = 'AIza… (Google AI Studio key)'; k.value = GEM.key; k.autocomplete = 'off'; const m = h('input'); m.value = GEM.model;
+  const kw = h('label', 'fld'); kw.append(h('span', '', 'Gemini API key'), k); const mw = h('label', 'fld'); mw.append(h('span', '', 'মডেল'), m);
+  const sv = wbtn('💾 সেভ', () => { GEM.key = k.value.trim(); GEM.model = m.value.trim() || 'gemini-2.5-flash'; toast('Gemini সেটিং সেভ হয়েছে'); renderWizard(); }, 'sm');
+  d.append(kw, mw, sv, h('div', 'hint', 'key পাবেন aistudio.google.com/apikey থেকে (গুগল অ্যাকাউন্ট লাগে, ফ্রি স্তরে সীমিত ব্যবহার)। key শুধু আপনার ব্রাউজারে থাকে, শুধু Google-এর সার্ভারে পাঠানো হয়। ⚠ ফ্রি স্তরে Google আপনার পাঠানো অডিও/লেখা মডেল উন্নয়নে ব্যবহার করতে পারে — গোপনীয় কিছু পাঠাবেন না। key কারও সাথে বা স্ক্রিনশটে শেয়ার করবেন না।'));
+  return d;
 }
 
 /* ---------- 17. টেমপ্লেট গ্যালারি + বুট ---------- */
