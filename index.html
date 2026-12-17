@@ -1682,8 +1682,9 @@ function step1(body, quick) {
       const sc = scriptFromTranscript(wf.transcript); if (!sc) return toast('কমপক্ষে ২টি [mm:ss] টাইমস্ট্যাম্পযুক্ত লাইন লাগবে'); wf.raw.script = JSON.stringify(sc, null, 2); wf.step = 2; runStage('script'); toast('স্ক্রিপ্ট তৈরি — ধাপ ২-এ যাচাই হয়েছে');
     }, 'sm pri'));
     const wsl = h('select'); [['onnx-community/whisper-base', 'base — দ্রুত, কম নির্ভুল (~১৫০MB)'], ['onnx-community/whisper-small', 'small — ধীর, ভালো (~৪০০MB)']].forEach(([k, v]) => wsl.append(new Option(v, k)));
+    const tts = h('div', 'msg warn', '💡 অডিওটা যদি আপনি লেখা থেকে বানিয়ে থাকেন (ElevenLabs, Text-to-Speech ইত্যাদি), তাহলে Whisper লাগবে না — সেই মূল লেখাটাই নিচের ট্রান্সক্রিপ্ট বক্সে পেস্ট করুন (টাইমস্ট্যাম্প ছাড়াই চলবে)। অ্যাপ অডিওর দৈর্ঘ্য অনুযায়ী সিনের সময় নিজে ভাগ করে নেবে। এটাই সবচেয়ে নির্ভুল ও দ্রুত।');
     const wst = h('div', 'hint', 'ঐচ্ছিক, ফ্রি ও কোনো key ছাড়া: ব্রাউজারেই অডিও থেকে লেখা বের করা (পরীক্ষামূলক; ইন্টারনেট ও প্রথমবার মডেল ডাউনলোড লাগে; বাংলায় নির্ভুলতা কম হতে পারে, তাই লেখা দেখে ঠিক করে নিন)।'), wb = wbtn('🎙 অডিও থেকে লেখা বের করো (Whisper)', () => whisperTranscribe(wb, wsl.value, wst), 'sm'); const wrow = h('div', 'row'); wrow.append(wb, wsl);
-    kids.push(st, how, wrow, wst, tr, r, set);
+    kids.push(st, tts, how, wrow, wst, tr, r, set);
   }
   const bi = wtxt('ব্র্যান্ড/চ্যানেলের নাম ও পছন্দের রঙ (ঐচ্ছিক)', 'brand', 'যেমন: "টেক বাংলা", রঙ: গাঢ় নীল ও কমলা'); kids.push(bi);
   if (quick) { body.append(wcard('১. আইডিয়া বা অডিও', 'ইনপুট', ...kids), assetsCard()); quickCards(body); return; }
@@ -1831,22 +1832,23 @@ function quickCards(body) {
 const WHISPER = { busy: false, pipe: null, model: '' };
 async function whisperTranscribe(btn, modelId, status) {
   if (WHISPER.busy) return; if (!audio.url) return toast('আগে অডিও যোগ করুন');
-  WHISPER.busy = true; const st = m => { status.textContent = m; };
+  WHISPER.busy = true; const t0 = Date.now(); let base = ''; const st = m => { base = m; status.textContent = m + ' (' + Math.round((Date.now() - t0) / 1000) + ' সেকেন্ড)'; }, tm = setInterval(() => { if (base) status.textContent = base + ' (' + Math.round((Date.now() - t0) / 1000) + ' সেকেন্ড)'; }, 1000); btn.disabled = true;
   try {
     st('লাইব্রেরি লোড হচ্ছে (ইন্টারনেট লাগবে)…');
     const tf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
     if (!WHISPER.pipe || WHISPER.model !== modelId) {
       st('মডেল ডাউনলোড হচ্ছে (প্রথমবার কয়েক মিনিট লাগতে পারে)…');
-      WHISPER.pipe = await tf.pipeline('automatic-speech-recognition', modelId, { device: navigator.gpu ? 'webgpu' : 'wasm', progress_callback: p => { if (p.status === 'progress' && p.file) st(`মডেল ডাউনলোড: ${Math.round(p.progress || 0)}% (${p.file.split('/').pop()})`); } }); WHISPER.model = modelId;
+      WHISPER.pipe = await tf.pipeline('automatic-speech-recognition', modelId, { device: 'wasm', progress_callback: p => { if (p.status === 'progress' && p.file) st(`মডেল ডাউনলোড: ${Math.round(p.progress || 0)}% (${p.file.split('/').pop()})`); else if (p.status === 'ready') st('মডেল প্রস্তুত'); } }); WHISPER.model = modelId; st('মডেল চালু হয়েছে');
     }
     st('অডিও প্রস্তুত হচ্ছে…'); const buf = await (await fetch(audio.url)).arrayBuffer(), AC = window.AudioContext || window.webkitAudioContext, ctx = new AC({ sampleRate: 16000 }), dec = await ctx.decodeAudioData(buf); ctx.close();
     let pcm = dec.getChannelData(0); if (dec.numberOfChannels > 1) { const b = dec.getChannelData(1), m = new Float32Array(pcm.length); for (let i = 0; i < m.length; i++) m[i] = (pcm[i] + b[i]) / 2; pcm = m; }
-    st('অডিও থেকে বাংলা লেখা বের হচ্ছে… (সময় লাগবে, ট্যাব খোলা রাখুন)');
+    st('অডিও থেকে বাংলা লেখা বের হচ্ছে… (প্রথমবার ১–৫ মিনিট লাগতে পারে, ট্যাব খোলা রাখুন)');
     const out = await WHISPER.pipe(pcm, { language: 'bengali', task: 'transcribe', return_timestamps: true, chunk_length_s: 30, stride_length_s: 5 });
     const ch = out.chunks || []; const fm = s => `[${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}]`;
+    if (!ch.length && !(out.text || '').trim()) { st('⚠ কোনো লেখা পাওয়া যায়নি — অডিওতে কথা স্পষ্ট কি না দেখুন, অথবা মূল লেখা নিজে পেস্ট করুন।'); WHISPER.busy = false; clearInterval(tm); btn.disabled = false; return; }
     wf.transcript = ch.length ? ch.filter(c => (c.text || '').trim()).map(c => `${fm(c.timestamp[0] || 0)} ${c.text.trim()}`).join('\n') : (out.text || '').trim(); wfSave(); renderWizard(); toast('✅ লেখা তৈরি — ভুল থাকলে নিজে ঠিক করে নিন');
-  } catch (e) { st('❌ ব্যর্থ: ' + (e && e.message || e) + ' — ইন্টারনেট/ব্রাউজার (Chrome) দেখুন, অথবা নিজে লিখে/পেস্ট করুন।'); }
-  WHISPER.busy = false;
+  } catch (e) { console.error(e); st('❌ ব্যর্থ: ' + (e && e.message || e) + ' — ইন্টারনেট/ব্রাউজার (Chrome) দেখুন, অথবা মূল লেখা নিজে পেস্ট করুন।'); }
+  clearInterval(tm); btn.disabled = false; WHISPER.busy = false;
 }
 
 /* ---------- 17. টেমপ্লেট গ্যালারি + বুট ---------- */
